@@ -195,12 +195,12 @@
         <div class="flex flex-wrap items-center gap-4">
           <span class="font-semibold text-slate-700">Mode Penggabungan Baris:</span>
           <label class="inline-flex items-center gap-1.5 cursor-pointer">
-            <input type="radio" name="groupMode" value="PER_BULAN" checked onchange="processAndRender()" class="text-blue-600 focus:ring-blue-500">
-            <span>Per Pegawai &amp; Bulan Standar</span>
+            <input type="radio" name="groupMode" value="PER_PEGAWAI" checked onchange="processAndRender()" class="text-blue-600 focus:ring-blue-500">
+            <span class="font-semibold text-blue-900">1 Baris Per Pegawai (Gabung Semua Gaji &amp; TPP Terpilih)</span>
           </label>
           <label class="inline-flex items-center gap-1.5 cursor-pointer">
-            <input type="radio" name="groupMode" value="PER_PEGAWAI" onchange="processAndRender()" class="text-blue-600 focus:ring-blue-500">
-            <span>Rekap Total Per Pegawai (Gabung Semua Periode Terpilih)</span>
+            <input type="radio" name="groupMode" value="PER_BULAN" onchange="processAndRender()" class="text-blue-600 focus:ring-blue-500">
+            <span>Pisah Per Bulan Standar (Jika Upload Banyak Bulan Sekaligus)</span>
           </label>
         </div>
         <div id="auditBadge" class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 hidden">
@@ -378,7 +378,7 @@
       <div class="px-6 py-4 bg-blue-900 text-white flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold">Export Format BPMP Coretax DJP</h3>
-          <p class="text-xs text-blue-200 mt-0.5">Sheet <code>DATA</code> — 13 Kolom Standar Impor Coretax</p>
+          <p class="text-xs text-blue-200 mt-0.5">Workbook 3 Sheet (<code class="font-semibold">DATA</code>, <code class="font-semibold">BPMP</code>, <code class="font-semibold">REF</code>) Standar Impor Coretax</p>
         </div>
         <button onclick="closeBpmpModal()" class="text-blue-200 hover:text-white p-1.5 rounded-lg bg-white/10">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -387,13 +387,18 @@
 
       <div class="p-6 space-y-4 text-xs sm:text-sm max-h-[78vh] overflow-y-auto">
         <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-900 space-y-1">
-          <p class="font-bold">Struktur Kolom Sheet <code>DATA</code> Persis Template (13 Kolom):</p>
-          <p class="font-mono text-[11px] text-blue-800 leading-relaxed">
-            Masa Pajak | Tahun Pajak | Status Pegawai | NPWP/NIK/TIN | Nomor Passport | Status | Posisi | Sertifikat/Fasilitas | Kode Objek Pajak | Penghasilan Kotor | Tarif | ID TKU | Tgl Pemotongan
-          </p>
+          <p class="font-bold">Struktur 3 Sheet Otomatis (Persis Template BPMP Coretax):</p>
+          <p class="text-[11px] text-blue-800">• <strong>Sheet 1 (<code>DATA</code>):</strong> 13 Kolom utama impor Coretax (Masa Pajak s.d. Tgl Pemotongan)</p>
+          <p class="text-[11px] text-blue-800">• <strong>Sheet 2 (<code>BPMP</code>):</strong> Ringkasan Rekapitulasi Bukti Pemotongan &amp; PPh 21 Terutang</p>
+          <p class="text-[11px] text-blue-800">• <strong>Sheet 3 (<code>REF</code>):</strong> Tabel Referensi Kode Objek Pajak, Status Pegawai, PTKP, &amp; Fasilitas</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">NPWP Pemotong (Untuk Sheet BPMP)</label>
+            <input type="text" id="bpmpNpwpPemotong" value="0001159532702000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none">
+          </div>
+
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">ID TKU (22 Digit)</label>
             <input type="text" id="bpmpIdTku" value="0001159532702000000000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none">
@@ -405,10 +410,9 @@
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Masa Pajak (Override jika Mode Rekap)</label>
-            <select id="bpmpMasaPajak" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
-              <option value="AUTO" selected>Otomatis Sesuai Bulan Data (1 - 12)</option>
-              <option value="1">1 - Januari</option>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Masa Pajak (Bulan Pelaporan)</label>
+            <select id="bpmpMasaPajak" onchange="onMasaPajakModalChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
+              <option value="1" selected>1 - Januari</option>
               <option value="2">2 - Februari</option>
               <option value="3">3 - Maret</option>
               <option value="4">4 - April</option>
@@ -420,12 +424,18 @@
               <option value="10">10 - Oktober</option>
               <option value="11">11 - November</option>
               <option value="12">12 - Desember</option>
+              <option value="AUTO">Otomatis Sesuai Bulan Data (Jika Mode Pisah Bulan)</option>
             </select>
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Tgl Pemotongan (Format M/D/YYYY)</label>
             <input type="text" id="bpmpTglPotong" value="1/30/2026" placeholder="1/30/2026" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Objek Pajak</label>
+            <input type="text" id="bpmpKodeObjek" value="21-100-01" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none">
           </div>
 
           <div>
@@ -444,12 +454,7 @@
             </div>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Objek Pajak</label>
-            <input type="text" id="bpmpKodeObjek" value="21-100-01" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none">
-          </div>
-
-          <div>
+          <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Metode Perhitungan <code class="text-blue-700">Tarif</code> (%)</label>
             <select id="bpmpTarifMode" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
               <option value="TER" selected>Otomatis TER PP 58/2023 (Sesuai PTKP &amp; Bruto)</option>
@@ -486,7 +491,6 @@
     // =========================================================================
     let rawGajiData = [];
     let rawTppData = [];
-    // Kamus NIP -> { nip, nik, nama, npwp, ptkp, golongan, jabatan, unitKerja, kecamatan, sortOrder }
     let masterPegawaiMap = new Map();
     
     let selectedGajiPeriods = new Set();
@@ -570,7 +574,6 @@
       return '';
     }
 
-    // Tutup dropdown multi-select jika klik di luar
     document.addEventListener('click', function(e) {
       const wrapGaji = document.getElementById('wrapperMultiGaji');
       const wrapTpp = document.getElementById('wrapperMultiTpp');
@@ -1079,7 +1082,7 @@
       };
 
       for (const g of activeGaji) {
-        const periodLabel = groupMode === 'PER_PEGAWAI' ? 'REKAP GABUNGAN TERPILIH' : g.monthStandard;
+        const periodLabel = groupMode === 'PER_PEGAWAI' ? 'GABUNGAN TERPILIH' : g.monthStandard;
         const periodOrder = groupMode === 'PER_PEGAWAI' ? 0 : g.monthNum;
         const key = getJoinKey(g.nip, g.monthStandard);
 
@@ -1098,7 +1101,7 @@
       }
 
       for (const t of activeTpp) {
-        const periodLabel = groupMode === 'PER_PEGAWAI' ? 'REKAP GABUNGAN TERPILIH' : t.monthStandard;
+        const periodLabel = groupMode === 'PER_PEGAWAI' ? 'GABUNGAN TERPILIH' : t.monthStandard;
         const periodOrder = groupMode === 'PER_PEGAWAI' ? 0 : t.monthNum;
         const key = getJoinKey(t.nip, t.monthStandard);
 
@@ -1493,25 +1496,39 @@
     }
 
     // =========================================================================
-    // FITUR EXPORT FORMAT BPMP CORETAX DJP (13 KOLOM PERSIS TEMPLATE DATA)
+    // FITUR EXPORT FORMAT BPMP CORETAX DJP (3 SHEET: DATA, BPMP, REF)
     // =========================================================================
+    function onMasaPajakModalChange() {
+      const selectMasa = document.getElementById('bpmpMasaPajak');
+      const inputTgl = document.getElementById('bpmpTglPotong');
+      const tahun = parseInt(document.getElementById('bpmpTahunPajak').value, 10) || 2026;
+      const val = selectMasa.value;
+
+      if (val !== 'AUTO') {
+        const m = parseInt(val, 10) || 1;
+        const lastDay = new Date(tahun, m, 0).getDate();
+        const displayDay = (m === 1) ? 30 : lastDay;
+        inputTgl.value = `${m}/${displayDay}/${tahun}`;
+      }
+    }
+
     function openBpmpModal() {
       if (filteredData.length === 0) return;
 
+      const groupMode = document.querySelector('input[name="groupMode"]:checked').value;
       const uniqueMonths = [...new Set(filteredData.map(d => d.monthNum).filter(m => m >= 1 && m <= 12))];
       const selectMasa = document.getElementById('bpmpMasaPajak');
       const inputTgl = document.getElementById('bpmpTglPotong');
       const tahun = parseInt(document.getElementById('bpmpTahunPajak').value, 10) || 2026;
 
-      if (uniqueMonths.length === 1) {
-        const m = uniqueMonths[0];
+      if (groupMode === 'PER_BULAN' && uniqueMonths.length > 1) {
+        selectMasa.value = 'AUTO';
+      } else {
+        const m = uniqueMonths.length === 1 ? uniqueMonths[0] : 1;
         selectMasa.value = String(m);
         const lastDay = new Date(tahun, m, 0).getDate();
-        // Format tanggal M/D/YYYY (contoh: 1/30/2026 untuk Januari)
         const displayDay = (m === 1) ? 30 : lastDay;
         inputTgl.value = `${m}/${displayDay}/${tahun}`;
-      } else {
-        selectMasa.value = 'AUTO';
       }
 
       const missingNikCount = filteredData.filter(d => !d.nik).length;
@@ -1523,7 +1540,7 @@
         warnEl.classList.add('hidden');
       }
 
-      document.getElementById('bpmpRowCountInfo').textContent = `${filteredData.length.toLocaleString('id-ID')} baris siap diekspor ke sheet DATA`;
+      document.getElementById('bpmpRowCountInfo').textContent = `${filteredData.length.toLocaleString('id-ID')} baris siap diekspor (Sheet DATA, BPMP, REF)`;
       document.getElementById('bpmpModal').classList.remove('hidden');
     }
 
@@ -1534,6 +1551,7 @@
     function executeExportBpmp() {
       if (filteredData.length === 0) return;
 
+      const npwpPemotong = document.getElementById('bpmpNpwpPemotong').value.trim();
       const idTku = document.getElementById('bpmpIdTku').value.trim();
       const tahunPajak = parseInt(document.getElementById('bpmpTahunPajak').value, 10) || 2026;
       const masaOverride = document.getElementById('bpmpMasaPajak').value;
@@ -1545,8 +1563,10 @@
       const fasilitas = document.getElementById('bpmpFasilitas').value.trim() || 'N/A';
       const tarifMode = document.getElementById('bpmpTarifMode').value;
 
-      // Header 13 kolom persis sesuai template sheet DATA BPMP Coretax DJP
-      const headers = [
+      // =======================================================================
+      // SHEET 1: DATA (13 Kolom Persis Template Impor Coretax)
+      // =======================================================================
+      const dataHeaders = [
         'Masa Pajak',
         'Tahun Pajak',
         'Status Pegawai',
@@ -1562,9 +1582,32 @@
         'Tgl Pemotongan'
       ];
 
-      const aoaData = [headers];
+      const aoaData = [dataHeaders];
 
-      for (const d of filteredData) {
+      // =======================================================================
+      // SHEET 2: BPMP (Rekapitulasi Bukti Pemotongan & PPh 21)
+      // =======================================================================
+      const bpmpHeaders = [
+        'No',
+        'NPWP Pemotong',
+        'ID TKU',
+        'Masa Pajak',
+        'Tahun Pajak',
+        'NPWP/NIK/TIN',
+        'Nama Pegawai',
+        'NIP',
+        'Status PTKP',
+        'Posisi',
+        'Kode Objek Pajak',
+        'Penghasilan Kotor',
+        'Tarif (%)',
+        'PPh 21 Terutang (TER)',
+        'PPh 21 Potongan Gaji + TPP',
+        'Tgl Pemotongan'
+      ];
+      const aoaBpmp = [bpmpHeaders];
+
+      filteredData.forEach((d, index) => {
         let masaPajak = 1;
         if (masaOverride !== 'AUTO') {
           masaPajak = parseInt(masaOverride, 10) || 1;
@@ -1583,65 +1626,116 @@
           tarif = Number(((d.totalPph21 / penghasilanKotor) * 100).toFixed(2));
         }
 
+        const pphTerutangTer = Math.round((penghasilanKotor * tarif) / 100);
+
+        // Baris untuk Sheet DATA
         aoaData.push([
-          masaPajak,                 // 1. Masa Pajak
-          tahunPajak,                // 2. Tahun Pajak
-          statusPegawai,             // 3. Status Pegawai
-          nikOrNpwp,                 // 4. NPWP/NIK/TIN
-          '',                        // 5. Nomor Passport
-          statusPtkp,                // 6. Status (PTKP, misal K/0)
-          posisiDefault,             // 7. Posisi (PNS)
-          fasilitas,                 // 8. Sertifikat/Fasilitas (N/A)
-          kodeObjek,                 // 9. Kode Objek Pajak (21-100-01)
-          penghasilanKotor,          // 10. Penghasilan Kotor
-          tarif,                     // 11. Tarif (TER PP 58/2023)
-          idTku,                     // 12. ID TKU
-          tglPemotongan              // 13. Tgl Pemotongan (M/D/YYYY)
+          masaPajak,
+          tahunPajak,
+          statusPegawai,
+          nikOrNpwp,
+          '',
+          statusPtkp,
+          posisiDefault,
+          fasilitas,
+          kodeObjek,
+          penghasilanKotor,
+          tarif,
+          idTku,
+          tglPemotongan
         ]);
-      }
 
-      const ws = XLSX.utils.aoa_to_sheet(aoaData);
+        // Baris untuk Sheet BPMP
+        aoaBpmp.push([
+          index + 1,
+          npwpPemotong,
+          idTku,
+          masaPajak,
+          tahunPajak,
+          nikOrNpwp,
+          d.nama,
+          d.nip,
+          statusPtkp,
+          posisiDefault,
+          kodeObjek,
+          penghasilanKotor,
+          tarif,
+          pphTerutangTer,
+          Math.round(d.totalPph21),
+          tglPemotongan
+        ]);
+      });
 
-      // Aktifkan AutoFilter seperti di template
-      ws['!autofilter'] = { ref: `A1:M${aoaData.length}` };
-
-      // Atur lebar kolom agar rapi saat dibuka di Excel
-      ws['!cols'] = [
-        { wch: 12 }, // Masa Pajak
-        { wch: 12 }, // Tahun Pajak
-        { wch: 15 }, // Status Pegawai
-        { wch: 20 }, // NPWP/NIK/TIN
-        { wch: 16 }, // Nomor Passport
-        { wch: 10 }, // Status
-        { wch: 10 }, // Posisi
-        { wch: 20 }, // Sertifikat/Fasilitas
-        { wch: 18 }, // Kode Objek Pajak
-        { wch: 18 }, // Penghasilan Kotor
-        { wch: 10 }, // Tarif
-        { wch: 25 }, // ID TKU
-        { wch: 16 }  // Tgl Pemotongan
+      const wsData = XLSX.utils.aoa_to_sheet(aoaData);
+      wsData['!autofilter'] = { ref: `A1:M${aoaData.length}` };
+      wsData['!cols'] = [
+        { wch: 12 }, { wch: 12 }, { wch: 15 }, { wch: 20 }, { wch: 16 },
+        { wch: 10 }, { wch: 10 }, { wch: 20 }, { wch: 18 }, { wch: 18 },
+        { wch: 10 }, { wch: 25 }, { wch: 16 }
       ];
 
-      // Paksa format sel teks ('@') pada kolom string panjang agar Excel tidak mengubah NIK/ID TKU menjadi E+15
-      const textColIndices = [3, 4, 8, 11, 12]; // NPWP/NIK/TIN, Passport, Kode Objek, ID TKU, Tgl Pemotongan
+      const textColIndicesData = [3, 4, 8, 11, 12];
       for (let r = 1; r < aoaData.length; r++) {
-        for (const c of textColIndices) {
+        for (const c of textColIndicesData) {
           const cellRef = XLSX.utils.encode_cell({ r, c });
-          if (ws[cellRef]) {
-            ws[cellRef].t = 's';
-            ws[cellRef].z = '@';
+          if (wsData[cellRef]) {
+            wsData[cellRef].t = 's';
+            wsData[cellRef].z = '@';
           }
         }
       }
 
+      const wsBpmp = XLSX.utils.aoa_to_sheet(aoaBpmp);
+      wsBpmp['!autofilter'] = { ref: `A1:P${aoaBpmp.length}` };
+      wsBpmp['!cols'] = [
+        { wch: 6 }, { wch: 20 }, { wch: 25 }, { wch: 12 }, { wch: 12 },
+        { wch: 20 }, { wch: 30 }, { wch: 22 }, { wch: 12 }, { wch: 10 },
+        { wch: 18 }, { wch: 18 }, { wch: 10 }, { wch: 20 }, { wch: 22 }, { wch: 16 }
+      ];
+
+      const textColIndicesBpmp = [1, 2, 5, 7, 10, 15];
+      for (let r = 1; r < aoaBpmp.length; r++) {
+        for (const c of textColIndicesBpmp) {
+          const cellRef = XLSX.utils.encode_cell({ r, c });
+          if (wsBpmp[cellRef]) {
+            wsBpmp[cellRef].t = 's';
+            wsBpmp[cellRef].z = '@';
+          }
+        }
+      }
+
+      // =======================================================================
+      // SHEET 3: REF (Tabel Referensi Coretax DJP)
+      // =======================================================================
+      const aoaRef = [
+        ['Kode Objek Pajak', 'Nama Objek Pajak', '', 'Status Pegawai', '', 'Status PTKP', 'Kategori TER', '', 'Sertifikat/Fasilitas'],
+        ['21-100-01', 'Pegawai Tetap', '', 'Resident', '', 'TK/0', 'TER A', '', 'N/A'],
+        ['21-100-02', 'Penerima Pensiun Berkala', '', 'Non Resident', '', 'TK/1', 'TER A', '', 'SKB'],
+        ['21-100-03', 'Pegawai Tidak Tetap / Tenaga Kerja Lepas', '', '', '', 'K/0', 'TER A', '', 'DTP'],
+        ['21-100-07', 'Bukan Pegawai yang Menerima Penghasilan Berkesinambungan', '', '', '', 'TK/2', 'TER B', '', ''],
+        ['21-100-08', 'Bukan Pegawai yang Menerima Penghasilan Tidak Berkesinambungan', '', '', '', 'TK/3', 'TER B', '', ''],
+        ['21-401-01', 'Uang Pesangon yang Dibayarkan Sekaligus', '', '', '', 'K/1', 'TER B', '', ''],
+        ['21-402-01', 'Honorarium / Imbalan Lain kepada Pejabat Negara, PNS, TNI, POLRI (Final)', '', '', '', 'K/2', 'TER B', '', ''],
+        ['', '', '', '', '', 'K/3', 'TER C', '', '']
+      ];
+
+      const wsRef = XLSX.utils.aoa_to_sheet(aoaRef);
+      wsRef['!cols'] = [
+        { wch: 18 }, { wch: 62 }, { wch: 4 }, { wch: 16 }, { wch: 4 },
+        { wch: 14 }, { wch: 14 }, { wch: 4 }, { wch: 22 }
+      ];
+
+      // Susun Workbook dengan urutan 3 sheet: DATA, BPMP, REF
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'DATA');
+      XLSX.utils.book_append_sheet(wb, wsData, 'DATA');
+      XLSX.utils.book_append_sheet(wb, wsBpmp, 'BPMP');
+      XLSX.utils.book_append_sheet(wb, wsRef, 'REF');
 
       const masaLabel = masaOverride !== 'AUTO' ? `MASA_${masaOverride}` : 'GABUNGAN';
       XLSX.writeFile(wb, `BPMP_CORETAX_${masaLabel}_${tahunPajak}.xlsx`);
 
       closeBpmpModal();
-      showToast('success', 'Export BPMP Coretax Berhasil', `Berhasil mengunduh ${filteredData.length.toLocaleString('id-ID')} baris ke sheet DATA (13 kolom standar Coretax).`);
+      showToast('success', 'Export BPMP Coretax Berhasil', `Berhasil mengunduh ${filteredData.length.toLocaleString('id-ID')} baris ke workbook 3 sheet (DATA, BPMP, REF).`);
     }
 
     // =========================================================================
