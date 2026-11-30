@@ -33,9 +33,9 @@
                         <h1 class="text-xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-100 to-indigo-300">
                             Aplikasi Rekapitulasi TPP
                         </h1>
-                        <span class="bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">v4.2 Multi-Filter & Exact Calc</span>
+                        <span class="bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">v4.1 NIK & Nama Ready</span>
                     </div>
-                    <p class="text-xs text-indigo-300/80 font-medium">Sistem Akumulasi Multi-File, Multi-Sheet & Multi-Periode Akurat 100%</p>
+                    <p class="text-xs text-indigo-300/80 font-medium">Sistem Akumulasi Multi-File, Multi-Sheet & Rekapitulasi Akurat 100%</p>
                 </div>
             </div>
             <div class="flex items-center space-x-3">
@@ -120,72 +120,24 @@
             </div>
         </div>
 
-        <!-- Multi-Select Periode & Search Bar Panel -->
-        <div class="glass-card rounded-2xl border border-slate-200/80 p-4 space-y-4">
-            <!-- Row 1: Multi-Select Dropdowns -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Multi-Select Bulan Standar / Periode -->
-                <div class="relative" id="dropdownBulanWrapper">
-                    <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">
-                        Filter Bulan Standar / Periode (<span class="text-indigo-600">Bisa Pilih Beberapa</span>)
-                    </label>
-                    <button type="button" onclick="toggleMultiDropdown('menuBulanStandar')"
-                        class="w-full flex items-center justify-between bg-slate-50 hover:bg-white border border-slate-200 hover:border-indigo-400 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition-all">
-                        <span id="labelBulanStandar" class="truncate">Semua Bulan Standar / Periode</span>
-                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0 ml-2"></i>
-                    </button>
-                    <div id="menuBulanStandar" class="hidden absolute z-40 mt-1.5 w-full bg-white border border-slate-200 rounded-2xl shadow-xl p-3">
-                        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 text-[11px] font-bold">
-                            <button type="button" onclick="setAllMultiCheck('chk-bulan-standar', true, onMultiFilterChanged)" class="text-indigo-600 hover:underline">Pilih Semua</button>
-                            <button type="button" onclick="setAllMultiCheck('chk-bulan-standar', false, onMultiFilterChanged)" class="text-slate-500 hover:underline">Kosongkan</button>
-                        </div>
-                        <div id="listBulanStandar" class="max-h-56 overflow-y-auto space-y-1 text-xs">
-                            <p class="text-slate-400 italic p-2">Unggah Excel terlebih dahulu...</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Multi-Select Jenis TPP / Sheet -->
-                <div class="relative" id="dropdownJenisWrapper">
-                    <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">
-                        Filter Jenis TPP (<span class="text-indigo-600">Bisa Pilih Beberapa</span>)
-                    </label>
-                    <button type="button" onclick="toggleMultiDropdown('menuJenisTpp')"
-                        class="w-full flex items-center justify-between bg-slate-50 hover:bg-white border border-slate-200 hover:border-indigo-400 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition-all">
-                        <span id="labelJenisTpp" class="truncate">Semua Jenis TPP</span>
-                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0 ml-2"></i>
-                    </button>
-                    <div id="menuJenisTpp" class="hidden absolute z-40 mt-1.5 w-full bg-white border border-slate-200 rounded-2xl shadow-xl p-3">
-                        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 text-[11px] font-bold">
-                            <button type="button" onclick="setAllMultiCheck('chk-jenis-tpp', true, onMultiFilterChanged)" class="text-indigo-600 hover:underline">Pilih Semua</button>
-                            <button type="button" onclick="setAllMultiCheck('chk-jenis-tpp', false, onMultiFilterChanged)" class="text-slate-500 hover:underline">Kosongkan</button>
-                        </div>
-                        <div id="listJenisTpp" class="max-h-56 overflow-y-auto space-y-1 text-xs">
-                            <p class="text-slate-400 italic p-2">Unggah Excel terlebih dahulu...</p>
-                        </div>
-                    </div>
-                </div>
+        <!-- Filter & Search Bar Panel -->
+        <div class="glass-card rounded-2xl border border-slate-200/80 p-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="relative w-full sm:w-80">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                <input type="text" id="searchInput" placeholder="Cari Nama, NIP, NIK, atau Kode Pegawai..." oninput="applyFilters()" class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50 font-medium">
             </div>
-
-            <!-- Row 2: Search & Audit Status Filter -->
-            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-3 border-t border-slate-100">
-                <div class="relative w-full sm:w-80">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
-                    <input type="text" id="searchInput" placeholder="Cari Nama, NIP, NIK, atau Kode Pegawai..." oninput="applyFilters()" class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50 font-medium">
+            <div class="flex items-center space-x-3 w-full sm:w-auto justify-end">
+                <div class="flex items-center space-x-2 text-xs font-semibold text-slate-600">
+                    <i data-lucide="filter" class="w-4 h-4 text-indigo-600"></i>
+                    <span>Filter Data:</span>
                 </div>
-                <div class="flex items-center space-x-3 w-full sm:w-auto justify-end">
-                    <div class="flex items-center space-x-2 text-xs font-semibold text-slate-600">
-                        <i data-lucide="filter" class="w-4 h-4 text-indigo-600"></i>
-                        <span>Filter Data:</span>
-                    </div>
-                    <select id="filterSelect" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
-                        <option value="ALL">Semua Data Pegawai</option>
-                        <option value="SELISIH">Hanya Pegawai Ada Selisih</option>
-                        <option value="WARNING">Hanya Peringatan (Double / Rp 0 / Selisih)</option>
-                        <option value="DOUBLE">Hanya NIP Ganda</option>
-                        <option value="ZERO">Hanya TPP Rp 0</option>
-                    </select>
-                </div>
+                <select id="filterSelect" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                    <option value="ALL">Semua Data Pegawai</option>
+                    <option value="SELISIH">Hanya Pegawai Ada Selisih</option>
+                    <option value="WARNING">Hanya Peringatan (Double / Rp 0 / Selisih)</option>
+                    <option value="DOUBLE">Hanya NIP Ganda</option>
+                    <option value="ZERO">Hanya TPP Rp 0</option>
+                </select>
             </div>
         </div>
 
@@ -295,7 +247,7 @@
                 </div>
                 <div>
                     <h3 class="font-extrabold text-base">Peringatan NIP Ganda!</h3>
-                    <p class="text-xs text-amber-100 font-medium">Ditemukan data pegawai ganda pada periode/sheet yang sama</p>
+                    <p class="text-xs text-amber-100 font-medium">Ditemukan data pegawai ganda pada sheet yang sama</p>
                 </div>
             </div>
             <div class="p-6">
@@ -439,52 +391,24 @@
 
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200/80 py-4 text-center text-xs text-slate-500 font-medium">
-        &copy; 2026 Aplikasi Rekapitulasi TPP Pegawai • Multi-Filter & Akurasi 100%
+        &copy; 2026 Aplikasi Rekapitulasi TPP Pegawai • Lengkap dengan NIK & Nama Pegawai
     </footer>
 
     <!-- JavaScript Logic -->
     <script>
         let workbookGlobal = null;
-        let allParsedRecords = [];
         let globalProcessedData = [];
         let filteredData = [];
         let doubleNipGlobalInfo = {};
         let zeroTppPegawaiList = [];
         let auditRawCount = 0;
         let listPegawaiSelisih = [];
-        let hideZeroTpp = false;
 
         lucide.createIcons();
 
         document.getElementById('excelFileInput').addEventListener('change', handleFileSelect);
         document.getElementById('btnConfirmSheets').addEventListener('click', processSelectedSheets);
         document.getElementById('btnExport').addEventListener('click', exportToExcel);
-
-        function toggleMultiDropdown(menuId) {
-            ['menuBulanStandar', 'menuJenisTpp'].forEach(id => {
-                const el = document.getElementById(id);
-                if (id === menuId) el.classList.toggle('hidden');
-                else el.classList.add('hidden');
-            });
-        }
-
-        document.addEventListener('click', (e) => {
-            if (!e.target.closest('#dropdownBulanWrapper')) {
-                document.getElementById('menuBulanStandar')?.classList.add('hidden');
-            }
-            if (!e.target.closest('#dropdownJenisWrapper')) {
-                document.getElementById('menuJenisTpp')?.classList.add('hidden');
-            }
-        });
-
-        function setAllMultiCheck(cls, checked, cbFn) {
-            document.querySelectorAll('.' + cls).forEach(el => el.checked = checked);
-            cbFn();
-        }
-
-        function getCheckedValues(cls) {
-            return Array.from(document.querySelectorAll('.' + cls + ':checked')).map(el => el.value);
-        }
 
         function cleanIdValue(val) {
             if (val === undefined || val === null) return '';
@@ -578,7 +502,7 @@
             document.getElementById('sheetStatusBadge').innerText = `Sheet Terpilih (${selectedSheets.length}): ${selectedSheets.slice(0, 2).join(', ')}${selectedSheets.length > 2 ? '...' : ''}`;
 
             setTimeout(() => {
-                parseAllRowsFromSheets(selectedSheets);
+                executeDataAggregation(selectedSheets);
             }, 100);
         }
 
@@ -590,9 +514,16 @@
             return 9999999;
         }
 
-        function parseAllRowsFromSheets(selectedSheets) {
-            allParsedRecords = [];
-            hideZeroTpp = false;
+        function executeDataAggregation(selectedSheets) {
+            globalProcessedData = [];
+            filteredData = [];
+            doubleNipGlobalInfo = {};
+            zeroTppPegawaiList = [];
+            listPegawaiSelisih = [];
+            auditRawCount = 0;
+
+            let records = [];
+            let nipMonthTracker = {};
 
             selectedSheets.forEach((sheetName, sheetIdx) => {
                 const sheet = workbookGlobal.Sheets[sheetName];
@@ -614,6 +545,7 @@
                     jsonObjects.forEach(row => {
                         const keys = Object.keys(row);
 
+                        // Exact-First Matching Algorithm
                         const getColVal = (keywords) => {
                             let foundKey = keys.find(k => keywords.some(kw => k.toLowerCase().trim() === kw));
                             if (!foundKey) {
@@ -642,16 +574,22 @@
                         const nipVal = cleanIdValue(getColVal(['nip pegawai', 'nip']));
                         const nikVal = cleanIdValue(getColVal(['nik pegawai', 'nik']));
                         const rawNama = getColVal(['nama pegawai', 'nama']);
-                        const bulanStandarVal = getColVal(['bulan standar', 'ket. tpp', 'ket tpp', 'bulan']) || sheetName;
-                        const jenisTppVal = getColVal(['jenis tpp']) || 'REGULER';
+                        const bulanStandarVal = getColVal(['bulan standar', 'bulan']);
 
                         if (!rawNama && !nipVal && !nikVal && !kdVal) return;
 
+                        auditRawCount++;
                         const namaVal = resolveNamaPegawai(rawNama, nipVal, nikVal);
                         const keyId = (nipVal && nipVal.length >= 8)
                             ? `NIP:${nipVal}`
                             : ((nikVal && nikVal.length >= 8) ? `NIK:${nikVal}` : (kdVal || namaVal));
 
+                        if (nipVal && nipVal.length >= 8) {
+                            const pairKey = `${nipVal}_${sheetName}`;
+                            nipMonthTracker[pairKey] = (nipMonthTracker[pairKey] || 0) + 1;
+                        }
+
+                        // Parse Persen Potongan
                         let rawPersen = getColVal(['persen potongan', 'persen']);
                         let parsedPersen = rawPersen;
                         if (rawPersen !== '') {
@@ -662,7 +600,7 @@
                             }
                         }
 
-                        allParsedRecords.push({
+                        records.push({
                             keyId: keyId,
                             sheetIdx: sheetIdx,
                             sheetName: sheetName,
@@ -689,7 +627,7 @@
                             unitKerja: getColVal(['unit kerja', 'satker']),
                             kodeUnitKerja: getColVal(['kode unit kerja', 'kode unit']),
                             kecamatan: getColVal(['kecamatan']),
-                            jenisTpp: jenisTppVal,
+                            jenisTpp: getColVal(['jenis tpp']),
                             ketJenisTpp: getColVal(['keterangan jenis tpp', 'keterangan jenis']),
                             ketKorwil: getColVal(['keterangan korwil']),
                             ketVerifikator: getColVal(['keterangan verifikator']),
@@ -698,6 +636,7 @@
                         });
                     });
                 } else {
+                    // Fallback Array Indeks Murni
                     rawData.forEach(row => {
                         if (!row || row.length === 0) return;
                         const kdVal = cleanIdValue(row[0]);
@@ -707,16 +646,22 @@
 
                         if (!kdVal && !nipVal && !nikVal && !rawNama) return;
 
+                        auditRawCount++;
                         const namaVal = resolveNamaPegawai(rawNama, nipVal, nikVal);
                         const keyId = (nipVal && nipVal.length >= 8)
                             ? `NIP:${nipVal}`
                             : ((nikVal && nikVal.length >= 8) ? `NIK:${nikVal}` : (kdVal || namaVal));
 
-                        allParsedRecords.push({
+                        if (nipVal && nipVal.length >= 8) {
+                            const pairKey = `${nipVal}_${sheetName}`;
+                            nipMonthTracker[pairKey] = (nipMonthTracker[pairKey] || 0) + 1;
+                        }
+
+                        records.push({
                             keyId: keyId,
                             sheetIdx: sheetIdx,
                             sheetName: sheetName,
-                            bulanStandar: sheetName,
+                            bulanStandar: '',
                             kdPegawai: kdVal,
                             nip: nipVal,
                             nikPegawai: nikVal,
@@ -739,7 +684,7 @@
                             unitKerja: row[18] ? String(row[18]) : '',
                             kodeUnitKerja: row[19] ? String(row[19]) : '',
                             kecamatan: row[20] ? String(row[20]) : '',
-                            jenisTpp: row[21] ? String(row[21]) : 'REGULER',
+                            jenisTpp: row[21] ? String(row[21]) : '',
                             ketJenisTpp: row[22] ? String(row[22]) : '',
                             ketKorwil: row[23] ? String(row[23]) : '',
                             ketVerifikator: row[24] ? String(row[24]) : '',
@@ -750,91 +695,19 @@
                 }
             });
 
-            populateMultiFilterMenus();
-            executeDataAggregation(true);
-        }
-
-        function populateMultiFilterMenus() {
-            const bulanSet = new Set(allParsedRecords.map(r => r.bulanStandar).filter(Boolean));
-            const jenisSet = new Set(allParsedRecords.map(r => r.jenisTpp).filter(Boolean));
-
-            const listBulan = document.getElementById('listBulanStandar');
-            listBulan.innerHTML = Array.from(bulanSet).map(val => `
-                <label class="flex items-center space-x-2.5 p-1.5 rounded-lg hover:bg-slate-50 cursor-pointer font-medium text-slate-700">
-                    <input type="checkbox" value="${encodeURIComponent(val)}" checked onchange="onMultiFilterChanged()" class="chk-bulan-standar w-4 h-4 text-indigo-600 rounded border-slate-300">
-                    <span class="truncate">${val}</span>
-                </label>
-            `).join('');
-
-            const listJenis = document.getElementById('listJenisTpp');
-            listJenis.innerHTML = Array.from(jenisSet).map(val => `
-                <label class="flex items-center space-x-2.5 p-1.5 rounded-lg hover:bg-slate-50 cursor-pointer font-medium text-slate-700">
-                    <input type="checkbox" value="${encodeURIComponent(val)}" checked onchange="onMultiFilterChanged()" class="chk-jenis-tpp w-4 h-4 text-indigo-600 rounded border-slate-300">
-                    <span class="truncate">${val}</span>
-                </label>
-            `).join('');
-
-            updateMultiFilterLabels();
-        }
-
-        function updateMultiFilterLabels() {
-            const allBulan = document.querySelectorAll('.chk-bulan-standar').length;
-            const selBulan = getCheckedValues('chk-bulan-standar').map(decodeURIComponent);
-            const lblBulan = document.getElementById('labelBulanStandar');
-            if (selBulan.length === 0) lblBulan.innerText = 'Tidak ada bulan/periode dipilih';
-            else if (selBulan.length === allBulan) lblBulan.innerText = `Semua Bulan Standar (${allBulan} pilihan)`;
-            else if (selBulan.length <= 2) lblBulan.innerText = selBulan.join(', ');
-            else lblBulan.innerText = `${selBulan.length} Periode Dipilih (${selBulan[0]}, ...)`;
-
-            const allJenis = document.querySelectorAll('.chk-jenis-tpp').length;
-            const selJenis = getCheckedValues('chk-jenis-tpp').map(decodeURIComponent);
-            const lblJenis = document.getElementById('labelJenisTpp');
-            if (selJenis.length === 0) lblJenis.innerText = 'Tidak ada jenis TPP dipilih';
-            else if (selJenis.length === allJenis) lblJenis.innerText = `Semua Jenis TPP (${allJenis} pilihan)`;
-            else if (selJenis.length <= 2) lblJenis.innerText = selJenis.join(', ');
-            else lblJenis.innerText = `${selJenis.length} Jenis TPP Dipilih (${selJenis[0]}, ...)`;
-        }
-
-        function onMultiFilterChanged() {
-            updateMultiFilterLabels();
-            executeDataAggregation(false);
-        }
-
-        function executeDataAggregation(showPopups = false) {
-            globalProcessedData = [];
-            filteredData = [];
+            // Tracking NIP Ganda
             doubleNipGlobalInfo = {};
-            zeroTppPegawaiList = [];
-            listPegawaiSelisih = [];
-            auditRawCount = 0;
-
-            const selectedBulanSet = new Set(getCheckedValues('chk-bulan-standar').map(decodeURIComponent));
-            const selectedJenisSet = new Set(getCheckedValues('chk-jenis-tpp').map(decodeURIComponent));
-
-            const activeRecords = allParsedRecords.filter(rec =>
-                selectedBulanSet.has(rec.bulanStandar) && selectedJenisSet.has(rec.jenisTpp)
-            );
-
-            auditRawCount = activeRecords.length;
-            let nipMonthTracker = {};
-
-            activeRecords.forEach(rec => {
-                if (rec.nip && rec.nip.length >= 8) {
-                    const pairKey = `${rec.nip}_${rec.sheetName}_${rec.bulanStandar}_${rec.jenisTpp}`;
-                    nipMonthTracker[pairKey] = (nipMonthTracker[pairKey] || 0) + 1;
-                }
-            });
-
             Object.keys(nipMonthTracker).forEach(pair => {
                 if (nipMonthTracker[pair] > 1) {
-                    const [nip, sheet, bulan] = pair.split('_');
+                    const [nip, sheet] = pair.split('_');
                     if (!doubleNipGlobalInfo[nip]) doubleNipGlobalInfo[nip] = [];
-                    doubleNipGlobalInfo[nip].push(`${sheet} - ${bulan} (${nipMonthTracker[pair]}x)`);
+                    doubleNipGlobalInfo[nip].push(`${sheet} (${nipMonthTracker[pair]}x)`);
                 }
             });
 
+            // Grouping & Aggregation
             let groupedMap = {};
-            activeRecords.forEach(rec => {
+            records.forEach(rec => {
                 if (!groupedMap[rec.keyId]) groupedMap[rec.keyId] = [];
                 groupedMap[rec.keyId].push(rec);
             });
@@ -845,8 +718,11 @@
                 recs.sort((a, b) => a.sheetIdx - b.sheetIdx);
 
                 const lastRec = recs[recs.length - 1];
-                const uniquePeriods = new Set(recs.map(r => `${r.sheetName}|${r.bulanStandar}`));
-                const jumlahBulan = uniquePeriods.size;
+                const uniqueSheets = new Set(recs.map(r => r.sheetName)).size;
+                const uniqueBulanStandar = new Set(recs.map(r => r.bulanStandar).filter(Boolean));
+                const jumlahBulan = uniqueBulanStandar.size > 0
+                    ? Math.max(uniqueSheets, uniqueBulanStandar.size)
+                    : uniqueSheets;
 
                 const totalTpp100 = recs.reduce((sum, r) => sum + r.tpp100, 0);
                 const totalProduktivitas = recs.reduce((sum, r) => sum + r.produktivitas, 0);
@@ -862,8 +738,6 @@
 
                 const isDouble = doubleNipGlobalInfo[lastRec.nip] ? true : false;
                 const isZeroTpp = totalTppTerima === 0;
-
-                if (hideZeroTpp && isZeroTpp) return;
 
                 let warningList = [];
                 if (isDouble) {
@@ -892,12 +766,10 @@
                     return lastRec.namaPegawai || lastRec.nip || lastRec.nikPegawai || 'TANPA NAMA';
                 };
 
-                const bulanStandarList = Array.from(new Set(recs.map(r => r.bulanStandar).filter(Boolean)));
-                const bulanStandarDisplay = bulanStandarList.length > 2
-                    ? `${bulanStandarList[0]}, ${bulanStandarList[1]} (+${bulanStandarList.length - 2})`
-                    : (bulanStandarList.join(', ') || '-');
-
-                const jenisTppList = Array.from(new Set(recs.map(r => r.jenisTpp).filter(Boolean)));
+                const bulanStandarList = Array.from(uniqueBulanStandar);
+                const bulanStandarDisplay = bulanStandarList.length > 1
+                    ? `${bulanStandarList[0]} .. ${bulanStandarList[bulanStandarList.length - 1]}`
+                    : (bulanStandarList[0] || '-');
 
                 const pegObj = {
                     kdPegawai: lastRec.kdPegawai,
@@ -923,7 +795,7 @@
                     unitKerja: getLatestStr('unitKerja'),
                     kodeUnitKerja: getLatestStr('kodeUnitKerja'),
                     kecamatan: getLatestStr('kecamatan'),
-                    jenisTpp: jenisTppList.join(', ') || '-',
+                    jenisTpp: getLatestStr('jenisTpp'),
                     ketJenisTpp: getLatestStr('ketJenisTpp'),
                     ketKorwil: getLatestStr('ketKorwil'),
                     ketVerifikator: getLatestStr('ketVerifikator'),
@@ -952,19 +824,17 @@
             filteredData = [...globalProcessedData];
             zeroTppPegawaiList = globalProcessedData.filter(item => item.isZeroTpp);
 
-            document.getElementById('btnAuditLog').disabled = allParsedRecords.length === 0;
+            document.getElementById('btnAuditLog').disabled = false;
 
             applyFilters();
             updateMetrics();
 
-            if (showPopups) {
-                if (zeroTppPegawaiList.length > 0) {
-                    renderZeroTppModalList();
-                    openModal('modalZeroTpp');
-                } else if (Object.keys(doubleNipGlobalInfo).length > 0) {
-                    renderDoubleNipModalList();
-                    openModal('modalDoubleNip');
-                }
+            if (zeroTppPegawaiList.length > 0) {
+                renderZeroTppModalList();
+                openModal('modalZeroTpp');
+            } else if (Object.keys(doubleNipGlobalInfo).length > 0) {
+                renderDoubleNipModalList();
+                openModal('modalDoubleNip');
             }
         }
 
@@ -1000,7 +870,7 @@
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="20" class="py-12 text-center text-slate-400 font-medium">
-                            Tidak ada data pegawai yang sesuai pencarian / filter periode terpilih.
+                            Tidak ada data pegawai yang sesuai pencarian / filter.
                         </td>
                     </tr>`;
                 document.getElementById('btnExport').disabled = globalProcessedData.length === 0;
@@ -1187,8 +1057,9 @@
         }
 
         function deleteZeroTppData() {
-            hideZeroTpp = true;
-            executeDataAggregation(false);
+            globalProcessedData = globalProcessedData.filter(item => !item.isZeroTpp);
+            applyFilters();
+            updateMetrics();
             closeModal('modalZeroTpp');
 
             if (Object.keys(doubleNipGlobalInfo).length > 0) {
@@ -1198,7 +1069,6 @@
         }
 
         function keepZeroTppData() {
-            hideZeroTpp = false;
             closeModal('modalZeroTpp');
 
             if (Object.keys(doubleNipGlobalInfo).length > 0) {
@@ -1288,4 +1158,4 @@
         }
     </script>
 </body>
-</html>
+</html> pakai yang ini 
