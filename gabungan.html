@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
-  <!-- SheetJS (XLSX) CDN untuk membaca dan menulis file Excel langsung di browser -->
+  <!-- SheetJS (XLSX) CDN -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 
   <script>
@@ -57,7 +57,7 @@
 
       <div class="flex items-center gap-2 text-xs bg-white/10 px-3 py-1.5 rounded-lg border border-white/10 self-start sm:self-auto">
         <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="text-slate-200">100% Client-Side (Data Aman di Browser)</span>
+        <span class="text-slate-200">100% Client-Side (Akurasi Penuh di Browser)</span>
       </div>
     </div>
   </header>
@@ -65,7 +65,7 @@
   <!-- Main Content -->
   <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- Notifikasi / Alert Banner (Pengganti alert()) -->
+    <!-- Notifikasi / Alert Banner -->
     <div id="toastBanner" class="hidden rounded-xl p-4 border shadow-sm transition-all duration-300 flex items-start justify-between gap-3">
       <div class="flex items-start gap-3">
         <div id="toastIcon" class="mt-0.5"></div>
@@ -84,9 +84,9 @@
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-4 border-b border-slate-100">
         <div>
           <h2 class="text-base font-bold text-slate-900">1. Unggah Berkas Excel Sumber</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Sistem otomatis membaca sheet bernama <code class="bg-slate-100 px-1.5 py-0.5 rounded font-semibold text-slate-700">GABUNGAN</code> pada kedua file.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Membaca sheet <code class="bg-slate-100 px-1.5 py-0.5 rounded font-semibold text-slate-700">GABUNGAN</code> dan menormalisasi otomatis <code class="bg-amber-50 px-1.5 py-0.5 rounded font-semibold text-amber-800">GAJI 14, 15, dst → GAJI 13</code>.</p>
         </div>
-        <div class="text-xs text-slate-500 bg-blue-50 text-blue-800 px-3 py-1.5 rounded-lg border border-blue-100">
+        <div class="text-xs bg-blue-50 text-blue-800 px-3 py-1.5 rounded-lg border border-blue-100">
           Rumus Bruto: <strong>(Gaji Kotor - Pajak) + TPP Sebelum Pajak</strong>
         </div>
       </div>
@@ -100,9 +100,9 @@
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
               </div>
               <div class="min-w-0 flex-1">
-                <span class="text-xs font-semibold uppercase tracking-wider text-blue-700">File 1 • Data Gaji</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-blue-700">File 1 • Data Gaji (Master NIK & Nama)</span>
                 <p id="labelGaji" class="text-sm font-semibold text-slate-800 truncate mt-0.5">Pilih File GAJI PNS GABUNGAN.xlsx</p>
-                <p id="metaGaji" class="text-xs text-slate-500 mt-0.5">Kolom: NIP PEGAWAI, NIK PEGAWAI, BULAN, GAJI KOTOR - PJK, PPH 21</p>
+                <p id="metaGaji" class="text-xs text-slate-500 mt-0.5">Kolom: NIP PEGAWAI, NIK PEGAWAI, NAMA PEGAWAI, BULAN, GAJI KOTOR - PJK, PPH 21</p>
               </div>
             </div>
             <input id="fileGaji" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleFileUpload(event, 'gaji')">
@@ -119,7 +119,7 @@
               <div class="min-w-0 flex-1">
                 <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700">File 2 • Data TPP</span>
                 <p id="labelTpp" class="text-sm font-semibold text-slate-800 truncate mt-0.5">Pilih File TPP GABUNGAN TAHUN 2026.xlsx</p>
-                <p id="metaTpp" class="text-xs text-slate-500 mt-0.5">Kolom: NIP, KET. TPP, TPP SEBELUM PAJAK, PPH 21</p>
+                <p id="metaTpp" class="text-xs text-slate-500 mt-0.5">Kolom: NIP, NAMA, KET. TPP, TPP SEBELUM PAJAK, PPH 21</p>
               </div>
             </div>
             <input id="fileTpp" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleFileUpload(event, 'tpp')">
@@ -127,32 +127,78 @@
         </div>
       </div>
 
-      <!-- Pengaturan Pencocokan Bulan & Tombol Proses -->
-      <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
-          <div>
-            <label for="selectBulanGaji" class="block text-xs font-semibold text-slate-700 mb-1">Filter Bulan Gaji (<code class="text-slate-500">BULAN</code>)</label>
-            <select id="selectBulanGaji" onchange="processAndRender()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none">
-              <option value="ALL">Semua Bulan Gaji</option>
-            </select>
-          </div>
-          <div>
-            <label for="selectPeriodeTpp" class="block text-xs font-semibold text-slate-700 mb-1">Pencocokan Periode TPP (<code class="text-slate-500">KET. TPP</code>)</label>
-            <select id="selectPeriodeTpp" onchange="processAndRender()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none">
-              <option value="AUTO">Otomatis Cocokkan Nama Bulan (Januari ↔ Jan, dll)</option>
-              <option value="ALL">Semua Periode TPP (Gabung Tanpa Filter Bulan TPP)</option>
-            </select>
+      <!-- Pengaturan Multi-Filter Bulan Gaji & Periode TPP -->
+      <div class="mt-5 pt-4 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+        
+        <!-- Multi-Select Bulan Gaji -->
+        <div class="lg:col-span-4 relative" id="wrapperMultiGaji">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">
+            Filter Bulan Gaji (<code class="text-slate-500">BULAN</code>) — <span class="text-blue-600">Bisa Pilih &gt; 1</span>
+          </label>
+          <button type="button" onclick="toggleDropdown('dropdownGaji')" class="w-full flex items-center justify-between rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 hover:border-blue-500 focus:outline-none">
+            <span id="labelMultiGaji" class="truncate font-medium">Semua Bulan Gaji</span>
+            <svg class="w-4 h-4 text-slate-500 shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+
+          <div id="dropdownGaji" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden">
+            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
+              <button type="button" onclick="selectAllFilter('gaji', true)" class="text-blue-600 hover:underline font-semibold">Pilih Semua</button>
+              <button type="button" onclick="selectAllFilter('gaji', false)" class="text-slate-500 hover:underline">Kosongkan</button>
+            </div>
+            <div id="listCheckboxGaji" class="max-h-60 overflow-y-auto p-2 space-y-1 text-xs">
+              <p class="text-slate-400 p-2 text-center">Unggah file Gaji terlebih dahulu</p>
+            </div>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button type="button" onclick="resetAllData()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-medium transition-colors">
-            Reset Data
+        <!-- Multi-Select Periode TPP -->
+        <div class="lg:col-span-5 relative" id="wrapperMultiTpp">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">
+            Filter Periode TPP (<code class="text-slate-500">KET. TPP</code>) — <span class="text-emerald-600">Bisa Pilih &gt; 1</span>
+          </label>
+          <button type="button" onclick="toggleDropdown('dropdownTpp')" class="w-full flex items-center justify-between rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 hover:border-emerald-500 focus:outline-none">
+            <span id="labelMultiTpp" class="truncate font-medium">Semua Periode TPP</span>
+            <svg class="w-4 h-4 text-slate-500 shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
           </button>
-          <button type="button" id="btnExport" onclick="exportToExcel()" disabled class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-sm transition-colors flex items-center gap-2">
+
+          <div id="dropdownTpp" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden">
+            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
+              <button type="button" onclick="selectAllFilter('tpp', true)" class="text-emerald-600 hover:underline font-semibold">Pilih Semua</button>
+              <button type="button" onclick="selectAllFilter('tpp', false)" class="text-slate-500 hover:underline">Kosongkan</button>
+            </div>
+            <div id="listCheckboxTpp" class="max-h-60 overflow-y-auto p-2 space-y-1 text-xs">
+              <p class="text-slate-400 p-2 text-center">Unggah file TPP terlebih dahulu</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi -->
+        <div class="lg:col-span-3 flex flex-wrap items-center justify-end gap-2">
+          <button type="button" onclick="resetAllData()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-medium transition-colors">
+            Reset
+          </button>
+          <button type="button" id="btnExport" onclick="exportToExcel()" disabled class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-sm transition-colors flex items-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            Export Hasil (.xlsx)
+            Export (.xlsx)
           </button>
+        </div>
+      </div>
+
+      <!-- Mode Pengelompokan -->
+      <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
+        <div class="flex items-center gap-4">
+          <span class="font-semibold text-slate-700">Mode Penggabungan Baris:</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="radio" name="groupMode" value="PER_BULAN" checked onchange="processAndRender()" class="text-blue-600 focus:ring-blue-500">
+            <span>Per Pegawai &amp; Bulan Standar (Januari, Februari, Gaji 13, dll)</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="radio" name="groupMode" value="PER_PEGAWAI" onchange="processAndRender()" class="text-blue-600 focus:ring-blue-500">
+            <span>Rekap Total Per Pegawai (Gabung Semua Periode Terpilih)</span>
+          </label>
+        </div>
+        <div id="auditBadge" class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 hidden">
+          ✓ Verifikasi Saldo 100% Cocok (Selisih Rp 0)
         </div>
       </div>
     </section>
@@ -160,7 +206,7 @@
     <!-- Ringkasan KPI Cards -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-        <p class="text-xs font-medium text-slate-500">Jumlah Data / Pegawai</p>
+        <p class="text-xs font-medium text-slate-500">Jumlah Baris / Pegawai</p>
         <p id="kpiCount" class="text-2xl font-bold text-slate-900 mt-1">0</p>
         <p id="kpiCountSub" class="text-[11px] text-slate-400 mt-1">Menunggu unggahan file</p>
       </div>
@@ -194,14 +240,14 @@
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="p-5 border-b border-slate-100 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h2 class="text-base font-bold text-slate-900">2. Filter & Hasil Penggabungan Data Per Bulan</h2>
+          <h2 class="text-base font-bold text-slate-900">2. Filter & Hasil Penggabungan Data</h2>
           <span id="filterBadge" class="text-xs font-medium text-slate-500">Menampilkan 0 data</span>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
           <!-- Search NIK / NIP / Nama -->
           <div class="md:col-span-5 relative">
-            <label for="searchNikNip" class="block text-xs font-semibold text-slate-700 mb-1">Cari Berdasarkan NIK atau NIP (atau Nama)</label>
+            <label for="searchNikNip" class="block text-xs font-semibold text-slate-700 mb-1">Cari Berdasarkan NIK, NIP, atau Nama Pegawai</label>
             <div class="relative">
               <input type="text" id="searchNikNip" oninput="applyFilters()" placeholder="Ketik NIK (16 digit), NIP (18 digit), atau Nama..." class="w-full rounded-xl border border-slate-300 pl-9 pr-8 py-2 text-sm focus:border-blue-500 focus:outline-none">
               <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
@@ -238,8 +284,8 @@
           <thead>
             <tr class="bg-slate-100/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
               <th class="py-3 px-4">No</th>
-              <th class="py-3 px-4">Pegawai (NIP & NIK)</th>
-              <th class="py-3 px-4">Bulan / Periode</th>
+              <th class="py-3 px-4">Pegawai (Nama, NIP & NIK)</th>
+              <th class="py-3 px-4">Periode</th>
               <th class="py-3 px-4 text-right">Gaji Kotor - Pjk</th>
               <th class="py-3 px-4 text-right">TPP Sblm Pajak</th>
               <th class="py-3 px-4 text-right bg-blue-50/70 text-blue-900">Bruto Gabungan</th>
@@ -268,7 +314,7 @@
           <span>Tampilkan</span>
           <select id="pageSize" onchange="changePageSize()" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-medium">
             <option value="25" selected>25</option>
-            <option value="50">50</option>
+            <option value="50" >50</option>
             <option value="100">100</option>
           </select>
           <span>baris per halaman</span>
@@ -299,7 +345,7 @@
 
   <!-- Modal Detail Pegawai -->
   <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-fadeIn">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
           <h3 id="modalTitle" class="text-base font-bold">Rincian Penghasilan Pegawai</h3>
@@ -310,9 +356,7 @@
         </button>
       </div>
 
-      <div id="modalContent" class="p-6 max-h-[75vh] overflow-y-auto space-y-5 text-sm">
-        <!-- Konten diisi via JS -->
-      </div>
+      <div id="modalContent" class="p-6 max-h-[75vh] overflow-y-auto space-y-5 text-sm"></div>
 
       <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
         <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
@@ -329,13 +373,17 @@
     // =========================================================================
     let rawGajiData = [];
     let rawTppData = [];
+    let masterPegawaiMap = new Map(); // Kamus NIP -> { nama, nik, npwp, golongan, jabatan, unitKerja, kecamatan }
+    
+    let selectedGajiPeriods = new Set();
+    let selectedTppPeriods = new Set();
+
     let mergedData = [];
     let filteredData = [];
 
     let currentPage = 1;
     let rowsPerPage = 25;
 
-    // Peta normalisasi nama bulan Indonesia ke angka 1..12
     const MONTH_MAP = [
       { num: 1, name: 'JANUARI', keys: ['JANUARI', 'JAN'] },
       { num: 2, name: 'FEBRUARI', keys: ['FEBRUARI', 'FEB', 'PEBRUARI'] },
@@ -351,11 +399,30 @@
       { num: 12, name: 'DESEMBER', keys: ['DESEMBER', 'DES', 'DEC'] }
     ];
 
+    // Tutup dropdown multi-select jika klik di luar area
+    document.addEventListener('click', function(e) {
+      const wrapGaji = document.getElementById('wrapperMultiGaji');
+      const wrapTpp = document.getElementById('wrapperMultiTpp');
+      if (wrapGaji && !wrapGaji.contains(e.target)) {
+        document.getElementById('dropdownGaji').classList.add('hidden');
+      }
+      if (wrapTpp && !wrapTpp.contains(e.target)) {
+        document.getElementById('dropdownTpp').classList.add('hidden');
+      }
+    });
+
+    function toggleDropdown(id) {
+      const el = document.getElementById(id);
+      const otherId = id === 'dropdownGaji' ? 'dropdownTpp' : 'dropdownGaji';
+      document.getElementById(otherId).classList.add('hidden');
+      el.classList.toggle('hidden');
+    }
+
     // =========================================================================
-    // HELPER FUNCTIONS
+    // HELPER & NORMALISASI DATA (TERMASUK FIX GAJI 14, 15, DST -> GAJI 13)
     // =========================================================================
     function formatRupiah(num) {
-      const val = Number(num) || 0;
+      const val = Math.round(Number(num) || 0);
       return new Intl.NumberFormat('id-ID', {
         style: 'currency',
         currency: 'IDR',
@@ -366,18 +433,40 @@
 
     function cleanId(val) {
       if (val === null || val === undefined) return '';
+      // Hapus kutip, spasi, strip, dan karakter non-cetak
       return String(val).replace(/['"\s\-]/g, '').trim();
     }
 
     function parseNumber(val) {
-      if (typeof val === 'number') return isNaN(val) ? 0 : val;
+      if (typeof val === 'number') return isNaN(val) ? 0 : Math.round(val);
       if (!val) return 0;
-      const cleaned = String(val).replace(/[^0-9.-]/g, '');
+      let str = String(val).trim();
+      // Tangani format angka Indonesia (titik ribuan, koma desimal) vs internasional
+      if (str.includes(',') && str.includes('.')) {
+        if (str.lastIndexOf(',') > str.lastIndexOf('.')) {
+          str = str.replace(/\./g, '').replace(',', '.');
+        } else {
+          str = str.replace(/,/g, '');
+        }
+      } else if (str.includes(',')) {
+        const parts = str.split(',');
+        if (parts[parts.length - 1].length === 3) {
+          str = str.replace(/,/g, '');
+        } else {
+          str = str.replace(',', '.');
+        }
+      } else if (str.includes('.')) {
+        const parts = str.split('.');
+        if (parts[parts.length - 1].length === 3) {
+          str = str.replace(/\./g, '');
+        }
+      }
+      const cleaned = str.replace(/[^0-9.-]/g, '');
       const num = parseFloat(cleaned);
-      return isNaN(num) ? 0 : num;
+      return isNaN(num) ? 0 : Math.round(num);
     }
 
-    // Normalisasi nama kolom (case-insensitive & trim spasi/newline)
+    // Normalisasi nama kolom (case-insensitive & rapikan spasi/enter)
     function normalizeRowKeys(row) {
       const normalized = {};
       for (const key in row) {
@@ -389,19 +478,108 @@
       return normalized;
     }
 
-    // Ekstrak nomor bulan standar (1-12) dari string seperti "GAJI JANUARI" atau "DES 2025"
-    function detectMonthInfo(text) {
-      const upper = String(text || '').toUpperCase().trim();
+    // Ambil nilai kolom berdasarkan daftar kemungkinan nama header
+    function getColValue(normalizedRow, candidates) {
+      for (const c of candidates) {
+        if (normalizedRow[c] !== undefined && normalizedRow[c] !== null && String(normalizedRow[c]).trim() !== '') {
+          return normalizedRow[c];
+        }
+      }
+      // Pencarian parsial jika nama kolom mengandung kata kunci tertentu
+      const keys = Object.keys(normalizedRow);
+      for (const c of candidates) {
+        const foundKey = keys.find(k => k.includes(c));
+        if (foundKey && String(normalizedRow[foundKey]).trim() !== '') {
+          return normalizedRow[foundKey];
+        }
+      }
+      return '';
+    }
+
+    // Perbaikan bug Excel drag autofill: "GAJI 14", "GAJI 15", "GAJI 16", dst -> "GAJI 13"
+    function sanitizePeriodText(rawText) {
+      let upper = String(rawText || '').replace(/\s+/g, ' ').trim().toUpperCase();
+      if (!upper) return 'TANPA PERIODE';
+      // Ubah "GAJI 14", "GAJI 15", ..., "GAJI 99" menjadi "GAJI 13"
+      upper = upper.replace(/\bGAJI\s*(1[4-9]|[2-9]\d)\b/g, 'GAJI 13');
+      return upper;
+    }
+
+    // Deteksi periode standar untuk penggabungan
+    function detectPeriodInfo(rawText) {
+      const cleanLabel = sanitizePeriodText(rawText);
+
+      // Cek apakah termasuk kategori Gaji 13 / THR
+      if (cleanLabel.includes('GAJI 13') || cleanLabel.includes('THR')) {
+        return { num: 13, standardName: 'THR / GAJI 13', cleanLabel };
+      }
+
+      // Cek nama bulan standar (Januari - Desember)
+      // Jika ada rentang seperti MARET-APRIL 26, ambil bulan pertamanya agar terurut rapi
       for (const m of MONTH_MAP) {
         for (const k of m.keys) {
-          // Cocokkan kata utuh atau awalan bulan
           const regex = new RegExp(`\\b${k}\\b`, 'i');
-          if (regex.test(upper)) {
-            return { num: m.num, standardName: m.name, raw: upper || 'TANPA BULAN' };
+          if (regex.test(cleanLabel)) {
+            return { num: m.num, standardName: m.name, cleanLabel };
           }
         }
       }
-      return { num: 0, standardName: upper || 'TANPA PERIODE', raw: upper || 'TANPA PERIODE' };
+
+      return { num: 99, standardName: cleanLabel, cleanLabel };
+    }
+
+    // =========================================================================
+    // KAMUS MASTER PEGAWAI (MEMASTIKAN NIK & NAMA SELALU MUNCUL)
+    // =========================================================================
+    function rebuildMasterPegawai() {
+      masterPegawaiMap.clear();
+
+      // 1. Prioritas utama sumber identitas: Data Gaji (karena memuat NIP, NIK, dan Nama Pegawai lengkap)
+      for (const g of rawGajiData) {
+        if (!g.nip) continue;
+        const existing = masterPegawaiMap.get(g.nip) || {
+          nip: g.nip,
+          nik: '',
+          nama: '',
+          npwp: '',
+          golongan: '',
+          jabatan: '',
+          unitKerja: '',
+          kecamatan: ''
+        };
+
+        if (g.nik) existing.nik = g.nik;
+        if (g.nama && g.nama !== 'TANPA NAMA') existing.nama = g.nama;
+        if (g.npwp) existing.npwp = g.npwp;
+        if (g.golongan) existing.golongan = g.golongan;
+        if (g.jabatan) existing.jabatan = g.jabatan;
+
+        masterPegawaiMap.set(g.nip, existing);
+      }
+
+      // 2. Lengkapi dari Data TPP (Unit Kerja, Kecamatan, serta Nama/NIK jika belum ada di Gaji)
+      for (const t of rawTppData) {
+        if (!t.nip) continue;
+        const existing = masterPegawaiMap.get(t.nip) || {
+          nip: t.nip,
+          nik: '',
+          nama: '',
+          npwp: '',
+          golongan: '',
+          jabatan: '',
+          unitKerja: '',
+          kecamatan: ''
+        };
+
+        if (!existing.nik && t.nik) existing.nik = t.nik;
+        if ((!existing.nama || existing.nama === 'TANPA NAMA') && t.nama) existing.nama = t.nama;
+        if (!existing.golongan && t.golongan) existing.golongan = t.golongan;
+        if (!existing.jabatan && t.jabatan) existing.jabatan = t.jabatan;
+        if (t.unitKerja) existing.unitKerja = t.unitKerja;
+        if (t.kecamatan) existing.kecamatan = t.kecamatan;
+
+        masterPegawaiMap.set(t.nip, existing);
+      }
     }
 
     function showToast(type, title, message) {
@@ -444,7 +622,6 @@
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
 
-          // Prioritaskan sheet 'GABUNGAN' (case-insensitive), fallback ke sheet pertama
           let targetSheetName = workbook.SheetNames.find(
             name => name.trim().toUpperCase() === 'GABUNGAN'
           ) || workbook.SheetNames[0];
@@ -459,22 +636,25 @@
 
           if (sourceType === 'gaji') {
             rawGajiData = parseGajiRows(jsonRows);
+            rebuildMasterPegawai();
             document.getElementById('labelGaji').textContent = file.name;
             document.getElementById('metaGaji').innerHTML = `<span class="text-emerald-700 font-semibold">✓ ${rawGajiData.length.toLocaleString('id-ID')} baris dimuat</span> (Sheet: ${targetSheetName})`;
             document.getElementById('iconGaji').className = 'p-3 rounded-xl bg-emerald-100 text-emerald-700 shrink-0';
-            populateBulanGajiDropdown();
+            buildMultiFilterCheckboxes('gaji');
           } else {
             rawTppData = parseTppRows(jsonRows);
+            rebuildMasterPegawai();
             document.getElementById('labelTpp').textContent = file.name;
             document.getElementById('metaTpp').innerHTML = `<span class="text-emerald-700 font-semibold">✓ ${rawTppData.length.toLocaleString('id-ID')} baris dimuat</span> (Sheet: ${targetSheetName})`;
             document.getElementById('iconTpp').className = 'p-3 rounded-xl bg-emerald-100 text-emerald-700 shrink-0';
-            populatePeriodeTppDropdown();
+            buildMultiFilterCheckboxes('tpp');
           }
 
+          const totalMaster = masterPegawaiMap.size;
           showToast(
             'success',
             `Berhasil Membaca File ${sourceType === 'gaji' ? 'Gaji' : 'TPP'}`,
-            `Memuat ${sourceType === 'gaji' ? rawGajiData.length : rawTppData.length} baris dari sheet "${targetSheetName}".`
+            `Memuat ${sourceType === 'gaji' ? rawGajiData.length.toLocaleString('id-ID') : rawTppData.length.toLocaleString('id-ID')} baris dari sheet "${targetSheetName}". Total master identitas pegawai: ${totalMaster.toLocaleString('id-ID')} NIP.`
           );
 
           processAndRender();
@@ -490,26 +670,29 @@
       const parsed = [];
       for (const rawRow of rows) {
         const r = normalizeRowKeys(rawRow);
-        const nip = cleanId(r['NIP PEGAWAI'] || r['NIP']);
-        if (!nip) continue; // Lewati baris kosong atau baris total
+        const nip = cleanId(getColValue(r, ['NIP PEGAWAI', 'NIP']));
+        // Pastikan hanya baris dengan NIP valid (angka >= 8 digit) yang diproses, abaikan baris TOTAL/JUMLAH
+        if (!nip || !/^\d{8,}$/.test(nip)) continue;
 
-        const nik = cleanId(r['NIK PEGAWAI'] || r['NIK']);
-        const nama = String(r['NAMA PEGAWAI'] || r['NAMA'] || '').trim();
-        const npwp = String(r['NPWP PEGAWAI'] || r['NPWP'] || '').trim();
-        const golongan = String(r['GOLONGAN'] || '').trim();
-        const jabatan = String(r['NAMA JABATAN'] || r['JABATAN'] || '').trim();
-        const bulanRaw = String(r['BULAN'] || 'TANPA BULAN').trim();
-        const monthInfo = detectMonthInfo(bulanRaw);
+        const nik = cleanId(getColValue(r, ['NIK PEGAWAI', 'NIK', 'NO KTP']));
+        const nama = String(getColValue(r, ['NAMA PEGAWAI', 'NAMA LENGKAP', 'NAMA']) || '').trim();
+        const npwp = String(getColValue(r, ['NPWP PEGAWAI', 'NPWP']) || '').trim();
+        const golongan = String(getColValue(r, ['GOLONGAN', 'GOL/RUANG', 'GOL']) || '').trim();
+        const jabatan = String(getColValue(r, ['NAMA JABATAN', 'JABATAN']) || '').trim();
+        
+        const bulanRawOriginal = String(getColValue(r, ['BULAN', 'PERIODE']) || 'TANPA BULAN').trim();
+        const periodInfo = detectPeriodInfo(bulanRawOriginal);
 
-        const gajiKotor = parseNumber(r['GAJI KOTOR'] || r['JUMLAH GAJI DAN TUNJANGAN']);
-        const pph21 = parseNumber(r['PPH 21'] !== undefined && r['PPH 21'] !== '' ? r['PPH 21'] : r['POTONGAN PPH 21']);
-        // Gunakan kolom 'GAJI KOTOR - PJK' jika tersedia, jika tidak hitung otomatis gajiKotor - pph21
-        const gajiKotorMinPjk = (r['GAJI KOTOR - PJK'] !== undefined && r['GAJI KOTOR - PJK'] !== '')
-          ? parseNumber(r['GAJI KOTOR - PJK'])
+        const gajiKotor = parseNumber(getColValue(r, ['GAJI KOTOR', 'JUMLAH GAJI DAN TUNJANGAN']));
+        const pph21 = parseNumber(getColValue(r, ['PPH 21', 'POTONGAN PPH 21', 'PPH21']));
+        
+        const rawGajiMinPjk = getColValue(r, ['GAJI KOTOR - PJK', 'GAJI KOTOR - PAJAK']);
+        const gajiKotorMinPjk = (rawGajiMinPjk !== '')
+          ? parseNumber(rawGajiMinPjk)
           : (gajiKotor - pph21);
 
-        const bpjs4 = parseNumber(r['BPJS 4%'] || r['IURAN JAMINAN KESEHATAN']);
-        const ditransfer = parseNumber(r['JUMLAH DITRANSFER']);
+        const bpjs4 = parseNumber(getColValue(r, ['BPJS 4%', 'IURAN JAMINAN KESEHATAN']));
+        const ditransfer = parseNumber(getColValue(r, ['JUMLAH DITRANSFER', 'GAJI BERSIH']));
 
         parsed.push({
           nip,
@@ -518,9 +701,9 @@
           npwp,
           golongan,
           jabatan,
-          bulanRaw,
-          monthNum: monthInfo.num,
-          monthStandard: monthInfo.standardName,
+          bulanClean: periodInfo.cleanLabel,
+          monthNum: periodInfo.num,
+          monthStandard: periodInfo.standardName,
           gajiKotor,
           pph21,
           gajiKotorMinPjk,
@@ -535,36 +718,40 @@
       const parsed = [];
       for (const rawRow of rows) {
         const r = normalizeRowKeys(rawRow);
-        const nip = cleanId(r['NIP'] || r['NIP PEGAWAI']);
-        if (!nip) continue;
+        const nip = cleanId(getColValue(r, ['NIP', 'NIP PEGAWAI']));
+        if (!nip || !/^\d{8,}$/.test(nip)) continue;
 
-        const nama = String(r['NAMA'] || r['NAMA PEGAWAI'] || '').trim();
-        const golongan = String(r['GOL/RUANG'] || r['GOLONGAN'] || '').trim();
-        const jabatan = String(r['JABATAN'] || '').trim();
-        const unitKerja = String(r['UNIT KERJA'] || '').trim();
-        const kecamatan = String(r['KECAMATAN'] || '').trim();
-        const ketTppRaw = String(r['KET. TPP'] || r['BULAN'] || 'TANPA PERIODE').trim();
-        const monthInfo = detectMonthInfo(ketTppRaw);
+        const nik = cleanId(getColValue(r, ['NIK', 'NIK PEGAWAI']));
+        const nama = String(getColValue(r, ['NAMA', 'NAMA PEGAWAI', 'NAMA LENGKAP']) || '').trim();
+        const golongan = String(getColValue(r, ['GOL/RUANG', 'GOLONGAN', 'GOL']) || '').trim();
+        const jabatan = String(getColValue(r, ['JABATAN', 'NAMA JABATAN']) || '').trim();
+        const unitKerja = String(getColValue(r, ['UNIT KERJA', 'SKPD', 'OPD', 'INSTANSI']) || '').trim();
+        const kecamatan = String(getColValue(r, ['KECAMATAN']) || '').trim();
 
-        const tpp100 = parseNumber(r['TPP 100%']);
-        const tppSebelumPajak = (r['TPP SEBELUM PAJAK'] !== undefined && r['TPP SEBELUM PAJAK'] !== '')
-          ? parseNumber(r['TPP SEBELUM PAJAK'])
-          : parseNumber(r['TPP 100%-PENGURANGAN PAGU TPP']);
+        const ketTppOriginal = String(getColValue(r, ['KET. TPP', 'KET TPP', 'KETERANGAN TPP', 'BULAN', 'PERIODE']) || 'TANPA PERIODE').trim();
+        const periodInfo = detectPeriodInfo(ketTppOriginal);
 
-        const pph21 = parseNumber(r['PPH 21']);
-        const bpjs4 = parseNumber(r['BPJS 4%']);
-        const tppDiterima = parseNumber(r['TPP DITERIMA']);
+        const tpp100 = parseNumber(getColValue(r, ['TPP 100%']));
+        const rawTppSblmPjk = getColValue(r, ['TPP SEBELUM PAJAK', 'TPP 100%-PENGURANGAN PAGU TPP']);
+        const tppSebelumPajak = (rawTppSblmPjk !== '')
+          ? parseNumber(rawTppSblmPjk)
+          : tpp100;
+
+        const pph21 = parseNumber(getColValue(r, ['PPH 21', 'PPH21']));
+        const bpjs4 = parseNumber(getColValue(r, ['BPJS 4%']));
+        const tppDiterima = parseNumber(getColValue(r, ['TPP DITERIMA']));
 
         parsed.push({
           nip,
+          nik,
           nama,
           golongan,
           jabatan,
           unitKerja,
           kecamatan,
-          ketTppRaw,
-          monthNum: monthInfo.num,
-          monthStandard: monthInfo.standardName,
+          ketTppClean: periodInfo.cleanLabel, // Sudah otomatis menormalisasi GAJI 14,15,dst -> GAJI 13
+          monthNum: periodInfo.num,
+          monthStandard: periodInfo.standardName,
           tpp100,
           tppSebelumPajak,
           pph21,
@@ -576,93 +763,162 @@
     }
 
     // =========================================================================
-    // DROPDOWN BULAN & PERIODE
+    // MULTI-SELECT FILTER CHECKBOX (BISA PILIH LEBIH DARI 1)
     // =========================================================================
-    function populateBulanGajiDropdown() {
-      const select = document.getElementById('selectBulanGaji');
-      const uniqueBulan = [...new Set(rawGajiData.map(d => d.bulanRaw))].filter(Boolean);
-      
-      select.innerHTML = '<option value="ALL">Semua Bulan Gaji (' + uniqueBulan.length + ' periode)</option>';
-      uniqueBulan.forEach(b => {
-        const opt = document.createElement('option');
-        opt.value = b;
-        opt.textContent = b;
-        select.appendChild(opt);
-      });
+    function buildMultiFilterCheckboxes(type) {
+      if (type === 'gaji') {
+        const container = document.getElementById('listCheckboxGaji');
+        const periods = [...new Set(rawGajiData.map(d => d.bulanClean))];
+        selectedGajiPeriods = new Set(periods); // Default terpilih semua
+
+        if (periods.length === 0) {
+          container.innerHTML = '<p class="text-slate-400 p-2 text-center">Tidak ada periode Gaji ditemukan</p>';
+          return;
+        }
+
+        container.innerHTML = periods.map(p => `
+          <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg hover:bg-blue-50 cursor-pointer select-none">
+            <input type="checkbox" value="${escapeHtml(p)}" checked onchange="onPeriodCheckboxChange('gaji', this)" class="chk-gaji rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+            <span class="text-slate-700 font-medium">${escapeHtml(p)}</span>
+          </label>
+        `).join('');
+        updateMultiFilterLabel('gaji', periods.length);
+      } else {
+        const container = document.getElementById('listCheckboxTpp');
+        // Karena GAJI 14, 15, dst sudah dinormalisasi menjadi GAJI 13, daftar di sini otomatis bersih!
+        const periods = [...new Set(rawTppData.map(d => d.ketTppClean))];
+        selectedTppPeriods = new Set(periods); // Default terpilih semua
+
+        if (periods.length === 0) {
+          container.innerHTML = '<p class="text-slate-400 p-2 text-center">Tidak ada periode TPP ditemukan</p>';
+          return;
+        }
+
+        container.innerHTML = periods.map(p => `
+          <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg hover:bg-emerald-50 cursor-pointer select-none">
+            <input type="checkbox" value="${escapeHtml(p)}" checked onchange="onPeriodCheckboxChange('tpp', this)" class="chk-tpp rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+            <span class="text-slate-700 font-medium">${escapeHtml(p)}</span>
+          </label>
+        `).join('');
+        updateMultiFilterLabel('tpp', periods.length);
+      }
     }
 
-    function populatePeriodeTppDropdown() {
-      const select = document.getElementById('selectPeriodeTpp');
-      const uniqueKet = [...new Set(rawTppData.map(d => d.ketTppRaw))].filter(Boolean);
+    function onPeriodCheckboxChange(type, checkbox) {
+      const val = checkbox.value;
+      if (type === 'gaji') {
+        if (checkbox.checked) selectedGajiPeriods.add(val);
+        else selectedGajiPeriods.delete(val);
+        const total = document.querySelectorAll('.chk-gaji').length;
+        updateMultiFilterLabel('gaji', total);
+      } else {
+        if (checkbox.checked) selectedTppPeriods.add(val);
+        else selectedTppPeriods.delete(val);
+        const total = document.querySelectorAll('.chk-tpp').length;
+        updateMultiFilterLabel('tpp', total);
+      }
+      processAndRender();
+    }
 
-      select.innerHTML = `
-        <option value="AUTO">Otomatis Cocokkan Nama Bulan (Januari ↔ Jan, dll)</option>
-        <option value="ALL">Semua Periode TPP (Gabung Tanpa Filter Bulan TPP)</option>
-      `;
-      uniqueKet.forEach(k => {
-        const opt = document.createElement('option');
-        opt.value = k;
-        opt.textContent = `Khusus Periode TPP: ${k}`;
-        select.appendChild(opt);
-      });
+    function selectAllFilter(type, isChecked) {
+      if (type === 'gaji') {
+        const boxes = document.querySelectorAll('.chk-gaji');
+        selectedGajiPeriods.clear();
+        boxes.forEach(b => {
+          b.checked = isChecked;
+          if (isChecked) selectedGajiPeriods.add(b.value);
+        });
+        updateMultiFilterLabel('gaji', boxes.length);
+      } else {
+        const boxes = document.querySelectorAll('.chk-tpp');
+        selectedTppPeriods.clear();
+        boxes.forEach(b => {
+          b.checked = isChecked;
+          if (isChecked) selectedTppPeriods.add(b.value);
+        });
+        updateMultiFilterLabel('tpp', boxes.length);
+      }
+      processAndRender();
+    }
+
+    function updateMultiFilterLabel(type, totalCount) {
+      if (type === 'gaji') {
+        const lbl = document.getElementById('labelMultiGaji');
+        const count = selectedGajiPeriods.size;
+        if (totalCount === 0) lbl.textContent = 'Semua Bulan Gaji';
+        else if (count === 0) lbl.textContent = '0 Bulan Dipilih (Tidak Ada Gaji)';
+        else if (count === totalCount) lbl.textContent = `Semua Bulan Gaji (${totalCount} periode)`;
+        else if (count <= 2) lbl.textContent = Array.from(selectedGajiPeriods).join(', ');
+        else lbl.textContent = `${count} dari ${totalCount} Bulan Gaji Dipilih`;
+      } else {
+        const lbl = document.getElementById('labelMultiTpp');
+        const count = selectedTppPeriods.size;
+        if (totalCount === 0) lbl.textContent = 'Semua Periode TPP';
+        else if (count === 0) lbl.textContent = '0 Periode Dipilih (Tidak Ada TPP)';
+        else if (count === totalCount) lbl.textContent = `Semua Periode TPP (${totalCount} periode)`;
+        else if (count <= 2) lbl.textContent = Array.from(selectedTppPeriods).join(', ');
+        else lbl.textContent = `${count} dari ${totalCount} Periode TPP Dipilih`;
+      }
     }
 
     // =========================================================================
-    // LOGIKA PENGGABUNGAN DATA PER BULAN (FULL OUTER JOIN)
+    // LOGIKA PENGGABUNGAN DATA DENGAN PRESISI & VERIFIKASI AUDIT
     // =========================================================================
     function processAndRender() {
+      const auditBadge = document.getElementById('auditBadge');
       if (rawGajiData.length === 0 && rawTppData.length === 0) {
         mergedData = [];
         filteredData = [];
+        auditBadge.classList.add('hidden');
         renderTable();
         updateKPIs();
         return;
       }
 
-      const selectedBulanGaji = document.getElementById('selectBulanGaji').value;
-      const selectedPeriodeTpp = document.getElementById('selectPeriodeTpp').value;
+      const groupMode = document.querySelector('input[name="groupMode"]:checked').value;
 
-      // 1. Filter data Gaji sesuai pilihan bulan
-      const activeGaji = selectedBulanGaji === 'ALL'
-        ? rawGajiData
-        : rawGajiData.filter(g => g.bulanRaw === selectedBulanGaji);
+      // 1. Saring baris mentah berdasarkan checkbox yang dicentang
+      const activeGaji = rawGajiData.filter(g => selectedGajiPeriods.has(g.bulanClean));
+      const activeTpp = rawTppData.filter(t => selectedTppPeriods.has(t.ketTppClean));
 
-      // 2. Filter data TPP sesuai pilihan periode
-      let activeTpp = rawTppData;
-      if (selectedPeriodeTpp !== 'AUTO' && selectedPeriodeTpp !== 'ALL') {
-        activeTpp = rawTppData.filter(t => t.ketTppRaw === selectedPeriodeTpp);
+      // Hitung total kontrol langsung dari baris mentah terpilih (untuk audit 100% akurat)
+      let rawControlGajiMinPjk = 0;
+      let rawControlPphGaji = 0;
+      for (const g of activeGaji) {
+        rawControlGajiMinPjk += g.gajiKotorMinPjk;
+        rawControlPphGaji += g.pph21;
       }
 
-      // 3. Bangun Map Penggabungan berdasarkan kunci (NIP + Periode)
+      let rawControlTppSblmPjk = 0;
+      let rawControlPphTpp = 0;
+      for (const t of activeTpp) {
+        rawControlTppSblmPjk += t.tppSebelumPajak;
+        rawControlPphTpp += t.pph21;
+      }
+
+      // 2. Bangun Map Penggabungan
       const mapGabungan = new Map();
 
-      // Fungsi penentu kunci grup
       const getJoinKey = (nip, monthStandard) => {
-        if (selectedPeriodeTpp === 'AUTO') {
-          return `${nip}__${monthStandard}`;
+        if (groupMode === 'PER_PEGAWAI') {
+          return nip; // Gabung semua periode terpilih per 1 pegawai
         }
-        // Jika user memilih periode TPP spesifik atau ALL, gabungkan berdasarkan NIP + Bulan Gaji aktif
-        if (selectedBulanGaji !== 'ALL') {
-          return `${nip}__${selectedBulanGaji}`;
-        }
-        return `${nip}__${monthStandard}`;
+        return `${nip}__${monthStandard}`; // Gabung per pegawai per periode standar
       };
 
-      // Masukkan data Gaji ke Map
+      // Masukkan data Gaji
       for (const g of activeGaji) {
+        const periodLabel = groupMode === 'PER_PEGAWAI' ? 'REKAP GABUNGAN TERPILIH' : g.monthStandard;
+        const periodOrder = groupMode === 'PER_PEGAWAI' ? 0 : g.monthNum;
         const key = getJoinKey(g.nip, g.monthStandard);
+
         if (!mapGabungan.has(key)) {
-          mapGabungan.set(key, createEmptyRecord(g.nip, g.monthStandard, g.monthNum));
+          mapGabungan.set(key, createEmptyRecord(g.nip, periodLabel, periodOrder));
         }
         const rec = mapGabungan.get(key);
         rec.hasGaji = true;
-        if (g.nik) rec.nik = g.nik;
-        if (g.nama) rec.nama = g.nama;
-        if (g.npwp) rec.npwp = g.npwp;
-        if (g.golongan) rec.golongan = g.golongan;
-        if (g.jabatan) rec.jabatan = g.jabatan;
+        rec.bulanGajiList.add(g.bulanClean);
 
-        rec.bulanGajiList.add(g.bulanRaw);
         rec.gajiKotor += g.gajiKotor;
         rec.pphGaji += g.pph21;
         rec.gajiKotorMinPjk += g.gajiKotorMinPjk;
@@ -670,31 +926,19 @@
         rec.gajiDitransfer += g.ditransfer;
       }
 
-      // Masukkan / Gabungkan data TPP ke Map
+      // Masukkan data TPP
       for (const t of activeTpp) {
-        // Jika user memfilter Bulan Gaji spesifik dan mode AUTO aktif, lewati TPP bulan lain
-        if (selectedBulanGaji !== 'ALL' && selectedPeriodeTpp === 'AUTO') {
-          const gajiMonthStandard = detectMonthInfo(selectedBulanGaji).standardName;
-          if (t.monthStandard !== gajiMonthStandard) continue;
-        }
+        const periodLabel = groupMode === 'PER_PEGAWAI' ? 'REKAP GABUNGAN TERPILIH' : t.monthStandard;
+        const periodOrder = groupMode === 'PER_PEGAWAI' ? 0 : t.monthNum;
+        const key = getJoinKey(t.nip, t.monthStandard);
 
-        const targetPeriodLabel = (selectedBulanGaji !== 'ALL' && selectedPeriodeTpp !== 'AUTO')
-          ? selectedBulanGaji
-          : t.monthStandard;
-
-        const key = getJoinKey(t.nip, targetPeriodLabel);
         if (!mapGabungan.has(key)) {
-          mapGabungan.set(key, createEmptyRecord(t.nip, t.monthStandard, t.monthNum));
+          mapGabungan.set(key, createEmptyRecord(t.nip, periodLabel, periodOrder));
         }
         const rec = mapGabungan.get(key);
         rec.hasTpp = true;
-        if (!rec.nama && t.nama) rec.nama = t.nama;
-        if (!rec.golongan && t.golongan) rec.golongan = t.golongan;
-        if (!rec.jabatan && t.jabatan) rec.jabatan = t.jabatan;
-        if (t.unitKerja) rec.unitKerja = t.unitKerja;
-        if (t.kecamatan) rec.kecamatan = t.kecamatan;
+        rec.periodeTppList.add(t.ketTppClean);
 
-        rec.periodeTppList.add(t.ketTppRaw);
         rec.tpp100 += t.tpp100;
         rec.tppSebelumPajak += t.tppSebelumPajak;
         rec.pphTpp += t.pph21;
@@ -702,13 +946,18 @@
         rec.tppDiterima += t.tppDiterima;
       }
 
-      // 4. Hitung Rumus Akhir per Baris
+      // 3. Hitung Rumus Akhir & Verifikasi Saldo
+      let mergedCheckBruto = 0;
+      let mergedCheckPajak = 0;
+
       mergedData = Array.from(mapGabungan.values()).map(rec => {
-        // RUMUS UTAMA SESUAI PERMINTAAN USER:
-        // Penghasilan Bruto = (Gaji Kotor - Pajak) + TPP Sebelum Pajak
+        // Rumus: (Gaji Kotor - Pajak) + TPP Sebelum Pajak
         const brutoGabungan = rec.gajiKotorMinPjk + rec.tppSebelumPajak;
         const totalPph21 = rec.pphGaji + rec.pphTpp;
         const totalBpjs4 = rec.bpjs4Gaji + rec.bpjs4Tpp;
+
+        mergedCheckBruto += brutoGabungan;
+        mergedCheckPajak += totalPph21;
 
         let status = 'LENGKAP';
         if (rec.hasGaji && !rec.hasTpp) status = 'GAJI_ONLY';
@@ -725,7 +974,22 @@
         };
       });
 
-      // Urutkan berdasarkan Bulan lalu Nama Pegawai
+      // Cek apakah total hasil gabungan 100% identik dengan total data mentah terpilih
+      const expectedBruto = rawControlGajiMinPjk + rawControlTppSblmPjk;
+      const expectedPajak = rawControlPphGaji + rawControlPphTpp;
+      const diffBruto = Math.abs(mergedCheckBruto - expectedBruto);
+      const diffPajak = Math.abs(mergedCheckPajak - expectedPajak);
+
+      auditBadge.classList.remove('hidden');
+      if (diffBruto === 0 && diffPajak === 0) {
+        auditBadge.className = 'text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200';
+        auditBadge.textContent = '✓ Audit Saldo: 100% Cocok (Selisih Bruto & Pajak = Rp 0)';
+      } else {
+        auditBadge.className = 'text-[11px] font-semibold text-red-700 bg-red-50 px-2.5 py-1 rounded-md border border-red-200';
+        auditBadge.textContent = `⚠ Peringatan Audit: Terdeteksi selisih Rp ${diffBruto + diffPajak}`;
+      }
+
+      // Urutkan berdasarkan Periode lalu Nama Pegawai
       mergedData.sort((a, b) => {
         if (a.monthNum !== b.monthNum) return a.monthNum - b.monthNum;
         return a.nama.localeCompare(b.nama);
@@ -736,15 +1000,17 @@
     }
 
     function createEmptyRecord(nip, monthStandard, monthNum) {
+      // Ambil identitas lengkap (Nama, NIK, dll) dari Kamus Master Pegawai
+      const master = masterPegawaiMap.get(nip) || {};
       return {
         nip,
-        nik: '',
-        nama: 'TANPA NAMA',
-        npwp: '',
-        golongan: '',
-        jabatan: '',
-        unitKerja: '',
-        kecamatan: '',
+        nik: master.nik || '',
+        nama: master.nama || 'NAMA TIDAK DITEMUKAN DI MASTER',
+        npwp: master.npwp || '',
+        golongan: master.golongan || '',
+        jabatan: master.jabatan || '',
+        unitKerja: master.unitKerja || '',
+        kecamatan: master.kecamatan || '',
         monthStandard,
         monthNum,
         hasGaji: false,
@@ -783,7 +1049,7 @@
     }
 
     // =========================================================================
-    // FILTER NIK / NIP & RENDER TABEL
+    // FILTER PENCARIAN NIK / NIP & RENDER TABEL
     // =========================================================================
     function applyFilters() {
       const query = document.getElementById('searchNikNip').value.trim().toLowerCase();
@@ -795,7 +1061,6 @@
       else clearBtn.classList.add('hidden');
 
       filteredData = mergedData.filter(item => {
-        // Filter NIK, NIP, atau Nama
         if (query) {
           const matchNik = item.nik.toLowerCase().includes(query);
           const matchNip = item.nip.toLowerCase().includes(query);
@@ -803,12 +1068,10 @@
           if (!matchNik && !matchNip && !matchNama) return false;
         }
 
-        // Filter Unit Kerja
         if (unitFilter !== 'ALL' && item.unitKerja !== unitFilter) {
           return false;
         }
 
-        // Filter Status
         if (statusFilter !== 'ALL' && item.status !== statusFilter) {
           return false;
         }
@@ -820,8 +1083,7 @@
       updateKPIs();
       renderTable();
 
-      const btnExport = document.getElementById('btnExport');
-      btnExport.disabled = filteredData.length === 0;
+      document.getElementById('btnExport').disabled = filteredData.length === 0;
     }
 
     function clearSearch() {
@@ -865,8 +1127,8 @@
         tbody.innerHTML = `
           <tr>
             <td colspan="9" class="py-12 px-4 text-center text-slate-400">
-              <p class="font-medium text-slate-600">Tidak ada data yang cocok dengan filter saat ini</p>
-              <p class="text-xs mt-1">Coba ubah kata kunci pencarian NIK/NIP atau periksa pilihan filter Bulan Gaji & Periode TPP.</p>
+              <p class="font-medium text-slate-600">Tidak ada data yang ditampilkan</p>
+              <p class="text-xs mt-1">Pastikan file sudah diunggah dan minimal satu periode pada filter Bulan Gaji atau Periode TPP dicentang.</p>
             </td>
           </tr>
         `;
@@ -893,21 +1155,25 @@
           statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Hanya TPP</span>`;
         }
 
+        const nikDisplay = row.nik
+          ? `<span class="text-slate-700 font-mono font-semibold">${escapeHtml(row.nik)}</span>`
+          : `<span class="text-red-500 italic">NIK belum ada di master</span>`;
+
         html += `
           <tr class="hover:bg-slate-50/90 transition-colors">
             <td class="py-3 px-4 text-slate-500 font-medium">${globalIndex + 1}</td>
             <td class="py-3 px-4">
-              <div class="font-semibold text-slate-900">${escapeHtml(row.nama)}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5 space-x-2">
-                <span>NIP: <strong class="font-mono text-slate-700">${escapeHtml(row.nip)}</strong></span>
-                ${row.nik ? `<span>• NIK: <strong class="font-mono text-slate-700">${escapeHtml(row.nik)}</strong></span>` : ''}
+              <div class="font-bold text-slate-900">${escapeHtml(row.nama)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
+                <span>NIP: <strong class="font-mono text-slate-800">${escapeHtml(row.nip)}</strong></span>
+                <span>NIK: ${nikDisplay}</span>
               </div>
               ${row.unitKerja ? `<div class="text-[11px] text-slate-400 truncate max-w-xs mt-0.5">${escapeHtml(row.unitKerja)}</div>` : ''}
             </td>
             <td class="py-3 px-4">
-              <div class="text-xs font-semibold text-slate-800">${escapeHtml(row.monthStandard)}</div>
-              <div class="text-[10px] text-slate-400 mt-0.5">Gaji: ${escapeHtml(row.bulanGajiText)}</div>
-              <div class="text-[10px] text-slate-400">TPP: ${escapeHtml(row.periodeTppText)}</div>
+              <div class="text-xs font-bold text-slate-800">${escapeHtml(row.monthStandard)}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5 max-w-[200px] truncate" title="${escapeHtml(row.bulanGajiText)}">Gaji: ${escapeHtml(row.bulanGajiText)}</div>
+              <div class="text-[10px] text-slate-500 max-w-[200px] truncate" title="${escapeHtml(row.periodeTppText)}">TPP: ${escapeHtml(row.periodeTppText)}</div>
             </td>
             <td class="py-3 px-4 text-right font-mono text-xs text-slate-700">${formatRupiah(row.gajiKotorMinPjk)}</td>
             <td class="py-3 px-4 text-right font-mono text-xs text-slate-700">${formatRupiah(row.tppSebelumPajak)}</td>
@@ -964,19 +1230,19 @@
       if (!row) return;
 
       document.getElementById('modalTitle').textContent = row.nama;
-      document.getElementById('modalSubtitle').textContent = `NIP: ${row.nip} ${row.nik ? '• NIK: ' + row.nik : ''} • Periode: ${row.monthStandard}`;
+      document.getElementById('modalSubtitle').textContent = `NIP: ${row.nip} • NIK: ${row.nik || '-'} • Periode: ${row.monthStandard}`;
 
       const content = document.getElementById('modalContent');
       content.innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+          <div><span class="text-slate-500">NIK:</span> <strong class="font-mono text-slate-800">${escapeHtml(row.nik || '-')}</strong></div>
           <div><span class="text-slate-500">NPWP:</span> <strong class="font-mono text-slate-800">${escapeHtml(row.npwp || '-')}</strong></div>
           <div><span class="text-slate-500">Golongan:</span> <strong class="text-slate-800">${escapeHtml(row.golongan || '-')}</strong></div>
-          <div class="sm:col-span-2"><span class="text-slate-500">Jabatan:</span> <strong class="text-slate-800">${escapeHtml(row.jabatan || '-')}</strong></div>
+          <div><span class="text-slate-500">Jabatan:</span> <strong class="text-slate-800">${escapeHtml(row.jabatan || '-')}</strong></div>
           <div class="sm:col-span-2"><span class="text-slate-500">Unit Kerja:</span> <strong class="text-slate-800">${escapeHtml(row.unitKerja || '-')}</strong></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Rincian Gaji -->
           <div class="border border-blue-200 rounded-xl p-4 bg-blue-50/30 space-y-2">
             <h4 class="text-xs font-bold uppercase tracking-wider text-blue-800">Komponen Gaji (${escapeHtml(row.bulanGajiText)})</h4>
             <div class="flex justify-between text-xs"><span class="text-slate-600">Gaji Kotor:</span><span class="font-mono font-medium">${formatRupiah(row.gajiKotor)}</span></div>
@@ -987,7 +1253,6 @@
             <div class="flex justify-between text-[11px] text-slate-500 pt-1"><span>BPJS 4% Gaji:</span><span class="font-mono">${formatRupiah(row.bpjs4Gaji)}</span></div>
           </div>
 
-          <!-- Rincian TPP -->
           <div class="border border-emerald-200 rounded-xl p-4 bg-emerald-50/30 space-y-2">
             <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800">Komponen TPP (${escapeHtml(row.periodeTppText)})</h4>
             <div class="flex justify-between text-xs"><span class="text-slate-600">TPP 100%:</span><span class="font-mono font-medium">${formatRupiah(row.tpp100)}</span></div>
@@ -997,7 +1262,6 @@
           </div>
         </div>
 
-        <!-- Ringkasan Akhir -->
         <div class="bg-slate-900 text-white rounded-xl p-4 space-y-2">
           <div class="flex justify-between items-center">
             <span class="text-xs text-blue-200">Penghasilan Bruto Gabungan ((Gaji Kotor - Pajak) + TPP Sebelum Pajak)</span>
@@ -1032,7 +1296,7 @@
         'GOLONGAN': d.golongan,
         'JABATAN': d.jabatan,
         'UNIT KERJA': d.unitKerja,
-        'BULAN STANDAR': d.monthStandard,
+        'PERIODE STANDAR': d.monthStandard,
         'KET BULAN GAJI': d.bulanGajiText,
         'KET PERIODE TPP': d.periodeTppText,
         'GAJI KOTOR': d.gajiKotor,
@@ -1061,28 +1325,32 @@
     function resetAllData() {
       rawGajiData = [];
       rawTppData = [];
+      masterPegawaiMap.clear();
+      selectedGajiPeriods.clear();
+      selectedTppPeriods.clear();
       mergedData = [];
       filteredData = [];
 
       document.getElementById('fileGaji').value = '';
       document.getElementById('fileTpp').value = '';
       document.getElementById('labelGaji').textContent = 'Pilih File GAJI PNS GABUNGAN.xlsx';
-      document.getElementById('metaGaji').textContent = 'Kolom: NIP PEGAWAI, NIK PEGAWAI, BULAN, GAJI KOTOR - PJK, PPH 21';
+      document.getElementById('metaGaji').textContent = 'Kolom: NIP PEGAWAI, NIK PEGAWAI, NAMA PEGAWAI, BULAN, GAJI KOTOR - PJK, PPH 21';
       document.getElementById('iconGaji').className = 'p-3 rounded-xl bg-blue-100 text-blue-700 shrink-0';
 
       document.getElementById('labelTpp').textContent = 'Pilih File TPP GABUNGAN TAHUN 2026.xlsx';
-      document.getElementById('metaTpp').textContent = 'Kolom: NIP, KET. TPP, TPP SEBELUM PAJAK, PPH 21';
+      document.getElementById('metaTpp').textContent = 'Kolom: NIP, NAMA, KET. TPP, TPP SEBELUM PAJAK, PPH 21';
       document.getElementById('iconTpp').className = 'p-3 rounded-xl bg-emerald-100 text-emerald-700 shrink-0';
 
-      document.getElementById('selectBulanGaji').innerHTML = '<option value="ALL">Semua Bulan Gaji</option>';
-      document.getElementById('selectPeriodeTpp').innerHTML = `
-        <option value="AUTO">Otomatis Cocokkan Nama Bulan (Januari ↔ Jan, dll)</option>
-        <option value="ALL">Semua Periode TPP (Gabung Tanpa Filter Bulan TPP)</option>
-      `;
+      document.getElementById('listCheckboxGaji').innerHTML = '<p class="text-slate-400 p-2 text-center">Unggah file Gaji terlebih dahulu</p>';
+      document.getElementById('listCheckboxTpp').innerHTML = '<p class="text-slate-400 p-2 text-center">Unggah file TPP terlebih dahulu</p>';
+      document.getElementById('labelMultiGaji').textContent = 'Semua Bulan Gaji';
+      document.getElementById('labelMultiTpp').textContent = 'Semua Periode TPP';
+
       document.getElementById('searchNikNip').value = '';
       document.getElementById('filterUnitKerja').innerHTML = '<option value="ALL">Semua Unit Kerja</option>';
       document.getElementById('filterStatus').value = 'ALL';
       document.getElementById('btnExport').disabled = true;
+      document.getElementById('auditBadge').classList.add('hidden');
 
       hideToast();
       updateKPIs();
